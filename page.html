@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chess Board with Players</title>
+    <link rel="stylesheet" href="https://unpkg.com/@chrisoakman/chessboard2@0.4.0/dist/chessboard2.min.css">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f5f5f5;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            max-width: 100vh;
+            width: 100%;
+        }
+        
+        .player-info {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            margin-bottom: 20px;
+        }
+        
+        .player-card {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            width: 45%;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        
+        .player-name {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .player-rating {
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        #board {
+            width: 70vh;
+            max-width: 100%;
+            margin: 10px 0;
+        }
+        
+        .game-status {
+            margin-top: 20px;
+            background: white;
+            border-radius: 8px;
+            padding: 10px 15px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        @media (max-width: 768px) {
+            #board {
+                width: 90vw;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Chess Game</h1>
+        
+        <div class="player-info">
+            <div class="player-card">
+                <div class="player-name">White Player (Opponent)</div>
+                <div class="player-rating">Rating: 1850</div>
+            </div>
+            
+            <div class="player-card">
+                <div class="player-name">Black Player (You)</div>
+                <div class="player-rating">Rating: 1720</div>
+            </div>
+        </div>
+        
+        <div id="board"></div>
+        
+        <div class="game-status">
+            Game in progress - White to move
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/@chrisoakman/chessboard2@0.4.0/dist/chessboard2.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+    <script src="chessboard.js"></script>
+</body>
+</html>
