@@ -12,20 +12,20 @@ function onDragStart(src) {
 
     //console.log('onDragStart - src:', src); 
  
-    const pieceColor = src.piece[0]; // 'w' or 'b'
-    //doesn't allow wrong player to move
-    if ((game.turn() === 'w' && pieceColor === 'b') ||
-        (game.turn() === 'b' && pieceColor === 'w')) {
+    const pieceColor = src.piece[0]; // 'w' or 'b'   
+    if ((game.turn() === 'w' && pieceColor === 'b') || (game.turn() === 'b' && pieceColor === 'w')) { //doesn't allow wrong player to move
         return false;
     }
     
+    drawPossibleMoves(src.square);
 
-    
     return true;
 }
 
 function onDrop(src) {
-    //console.log('Drop - src:', src);
+    //console.log('onDrop - src:', src);
+
+    board.clearCircles();
 
     //tries move
     const move = game.move({
@@ -36,9 +36,29 @@ function onDrop(src) {
     
     //doesn't allow illegal moves
     if (move === null) {
-        //console.log('Illegal move');
         return 'snapback';
     }
-    else board.position(game.fen());
+    else {
+        board.position(game.fen());
+    }
 }
 
+function drawPossibleMoves(fromSquare){
+    const legalMoves = game.moves({square: fromSquare, verbose: true});
+    
+    if(legalMoves.length === 0){
+        board.addCircle({
+        color: 'red',
+        square: fromSquare,
+        opacity: 0.2,
+        size: 'large'});
+      return false;
+    };
+
+    legalMoves.forEach(move => {
+        if (move.captured){
+            board.addCircle(move.to, '#c24c4c')
+        }
+        else board.addCircle({square: move.to, opacity: 0.6 });
+    });
+}
