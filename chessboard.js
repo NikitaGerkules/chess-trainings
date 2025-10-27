@@ -41,6 +41,8 @@ function onDrop(src) {
     else {
         board.position(game.fen());
     }
+
+    changeGameStatus();
 }
 
 function drawPossibleMoves(fromSquare){
@@ -61,4 +63,14 @@ function drawPossibleMoves(fromSquare){
         }
         else board.addCircle({square: move.to, opacity: 0.6 });
     });
+}
+
+function changeGameStatus(){
+    const statusElem = document.getElementById("game-status");
+    if (game.game_over()){
+        statusElem.textContent = "Game Over";
+        statusElem.style.background = "#ff404058";
+    }
+    else if(game.turn() === "w") statusElem.innerHTML = "Game in progress<br>White to move"
+    else statusElem.innerHTML = "Game in progress<br>Black to move";
 }
