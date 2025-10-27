@@ -1,3 +1,5 @@
+import { Chess } from 'https://unpkg.com/chess.js@1.4.0/dist/esm/chess.js';
+
 const game = new Chess();
 let board = Chessboard2('board', {
     position: 'start',
@@ -8,7 +10,7 @@ let board = Chessboard2('board', {
 
 function onDragStart(src) {
 
-    if (game.game_over()) return false; //no dragging after game ends
+    if (game.isGameOver()) return false; //no dragging after game ends
 
     //console.log('onDragStart - src:', src); 
  
@@ -23,7 +25,7 @@ function onDragStart(src) {
 }
 
 function onDrop(src) {
-    //console.log('onDrop - src:', src);
+    // console.log('onDrop - src:', src);
 
     board.clearCircles();
 
@@ -42,7 +44,7 @@ function onDrop(src) {
         board.position(game.fen());
     }
 
-    changeGameStatus();
+    changeGameStatus(src.piece[0]);
 }
 
 function drawPossibleMoves(fromSquare){
@@ -65,12 +67,31 @@ function drawPossibleMoves(fromSquare){
     });
 }
 
-function changeGameStatus(){
+function changeGameStatus(lastTurn){
     const statusElem = document.getElementById("game-status");
-    if (game.game_over()){
+    if (game.isGameOver()){ //if game ended
         statusElem.textContent = "Game Over";
         statusElem.style.background = "#ff404058";
+        if(game.isCheckmate()){
+            if(lastTurn === 'w')  createColumnOverlay("#ffffffe6", "black", "White won!");
+            else createColumnOverlay("#000000e6", "white", "Black won!")
+        }
+        else createColumnOverlay("#dddddde6", "black", "Draw.");
     }
+    //if game is going
     else if(game.turn() === "w") statusElem.innerHTML = "Game in progress<br>White to move"
     else statusElem.innerHTML = "Game in progress<br>Black to move";
+}
+
+function createColumnOverlay(backgroundColor, textColor, text) {
+    const mainWrapper = document.querySelector('.main-wrapper');
+    const secondColumn = mainWrapper.children[1]; // 2nd grid column
+   
+    const overlay = document.createElement('div');
+    overlay.className = "board-overlay";
+    overlay.style.color = textColor;
+    overlay.innerHTML = text;
+    overlay.style.backgroundColor = backgroundColor;
+
+    secondColumn.appendChild(overlay);
 }

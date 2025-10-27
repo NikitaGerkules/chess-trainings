@@ -16,18 +16,25 @@
             align-items: center;
         }
 
+        .main-wrapper {
+            display: grid;
+            grid-template-columns: 1fr max(min(50vw, 70vh), 450px) 1fr;
+            gap: 1vw;
+            padding: 0;
+            width: 100vw;
+        }
+
         .container {
             display: flex;
             flex-direction: column;
             align-items: center;
-            width: 50vw;
             position: relative;
         }
 
         .player-card {
             border-radius: 8px;
             padding: 15px;
-            width: 25vw;
+            width: 25%;
             box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
             text-align: center;
         }
@@ -51,30 +58,36 @@
         }
 
         #board {
-            width: 65vh;
-            max-width: 100%;
+            width: 100%;
+            max-width: 70vh;
             margin: 10px 0;
+        }
+
+        .board-overlay {
+            position: absolute;
+            top: 45%;
+            margin-top: 20px;
+            border-radius: 8px;
+            padding: 10px 15px;
+            text-align: center;
+            font-size: 3em;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
         }
 
         .right-sidebar {
             display: flex;
             flex-direction: column;
             gap: 20px;
-            width: 25vw;
-            min-height: 60vh;
             justify-content: center;
-
-            position: absolute;
-            top: 50%;
-            transform: translateY(-50%);
+            align-items: left;
         }
 
         .game-status {
             margin-top: 20px;
             background: white;
+            width: fit-content;
             border-radius: 8px;
             padding: 10px 15px;
-            width: 20vw;
             text-align: center;
             box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
         }
@@ -82,21 +95,24 @@
 </head>
 
 <body>
-    <div class="container">
-        <h2>Offline Game</h2>
-
-        <div class="player-card bg-black">
-            <div class="player-name" style="color: white">Player №2 (black)</div>
-            <div class="player-rating">Rating: ???</div>
+    <div class="main-wrapper">
+        <div>
         </div>
+        <div class="container">
+            <h2>Offline Game</h2>
 
-        <div id="board"></div>
+            <div id="top-card" class="player-card bg-black">
+                <div class="player-name" style="color: white">Player №2 (black)</div>
+                <div class="player-rating">Rating: ???</div>
+            </div>
 
-        <div class="player-card bg-white">
-            <div class="player-name">Player №1 (white)</div>
-            <div class="player-rating">Rating: ???</div>
+            <div id="board"></div>
+
+            <div id="bottom-card" class="player-card bg-white">
+                <div class="player-name">Player №1 (white)</div>
+                <div class="player-rating">Rating: ???</div>
+            </div>
         </div>
-
         <div class="right-sidebar">
             <div id="game-status" class="game-status">
                 Game in progress<br>White to move
@@ -105,8 +121,7 @@
     </div>
 
     <script src="https://unpkg.com/@chrisoakman/chessboard2@0.4.0/dist/chessboard2.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
-    <script src="chessboard.js"></script>
+    <script type="module" src="chessboard.js"></script>
 </body>
 
 </html>
