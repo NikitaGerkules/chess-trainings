@@ -42,13 +42,15 @@ function onDrop(src, afterDialogPiece) {
             return 'snapback';
         }
         board.position(game.fen());
+
+        drawChecks(); //draws appeared after this move
         changeGameStatus(src.piece[0]);
         return true;
     }
 
 
     let promotionPiece = 'q'; //if pone promotes user needs to pick a piecie
-    if (isPromotion(src.piece, src.target[1])) {
+    if (isPromotion(src.piece, src.target[1], src.source[1])) {
         promotionPiece = promotionDialog(src);
         return 'snapback'; //this func will be called one more time from promotion Dialog
     }
@@ -147,8 +149,8 @@ function createColumnOverlay(backgroundColor, textColor, text) {  //overlay over
     return overlay;
 }
 
-function isPromotion(piece, targetRank) {
-    if ((piece === "wP" && targetRank === '8') || (piece === "bP" && targetRank === "1")) return true;
+function isPromotion(piece, targetRank, sourceRank) {
+    if ((piece === "wP" && targetRank === '8' && sourceRank === "7") || (piece === "bP" && targetRank === "1" && sourceRank === '2')) return true;
     else return false;
 }
 
