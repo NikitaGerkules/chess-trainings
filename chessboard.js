@@ -27,10 +27,9 @@ function onDragStart(src) {
 function onDrop(src, afterDialogPiece) {
     // console.log('onDrop - src:', src);
     board.clearCircles();
-
+   
     let move;
     if (afterDialogPiece != undefined) { //костыль вызывается из promotionDialog чтобы сделать наконец-то ход
-        console.log('worked');
         try {
             move = game.move({
                 from: src.source,
@@ -39,6 +38,7 @@ function onDrop(src, afterDialogPiece) {
             })
         }
         catch (error) {
+            drawChecks(); //draws already existing
             return 'snapback';
         }
         board.position(game.fen());
@@ -52,7 +52,7 @@ function onDrop(src, afterDialogPiece) {
         promotionPiece = promotionDialog(src);
         return 'snapback'; //this func will be called one more time from promotion Dialog
     }
-    
+
     try {
         move = game.move({
             from: src.source,
@@ -61,11 +61,13 @@ function onDrop(src, afterDialogPiece) {
         })
     }
     catch (error) {
+        drawChecks(); //draws already existing
         return 'snapback';
     }
 
     board.position(game.fen());
 
+    drawChecks(); //draws appeared after this move
     changeGameStatus(src.piece[0]);
 }
 
@@ -90,6 +92,29 @@ function drawPossibleMoves(fromSquare) {
     });
 }
 
+function drawChecks() {
+    if (game.isCheck()) {
+        if (game.turn() === "w") {
+            const position = game.findPiece({ type: "k", color: 'w' });
+            board.addCircle({
+                color: 'red',
+                square: position[0],
+                opacity: 0.2,
+                size: 'large'
+            });
+        }
+        else {
+            const position = game.findPiece({ type: 'k', color: 'b' });
+            board.addCircle({
+                color: 'red',
+                square: position[0],
+                opacity: 0.2,
+                size: 'large'
+            })
+        }
+    }
+}
+
 function changeGameStatus(lastTurn) {
     const statusElem = document.getElementById("game-status");
     if (game.isGameOver()) { //if game ended
@@ -102,8 +127,10 @@ function changeGameStatus(lastTurn) {
         else createColumnOverlay("#ddddddf0", "black", "Draw.");
     }
     //if game is going
-    else if (game.turn() === "w") statusElem.innerHTML = "Game in progress<br>White to move"
+    else if (game.turn() === "w") statusElem.innerHTML = "Game in progress<br>White to move";
+
     else statusElem.innerHTML = "Game in progress<br>Black to move";
+
 }
 
 function createColumnOverlay(backgroundColor, textColor, text) {  //overlay over the board
@@ -144,7 +171,7 @@ async function promotionDialog(src) {
             //everything back
             document.getElementById("board").style.pointerEvents = "auto";
             overlay.parentNode.removeChild(overlay);
-            
+
             onDrop(src, result);//calls onDrop with known promotion piece
         });
     });
