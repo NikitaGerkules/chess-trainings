@@ -24,15 +24,35 @@ function onDragStart(src) {
     return true;
 }
 
-async function onDrop(src) {
+function onDrop(src, afterDialogPiece) {
     // console.log('onDrop - src:', src);
-
     board.clearCircles();
 
-    let promotionPiece; //if pone promotes user needs to pick a piecie
-    if (isPromotion(src.piece, src.target[1])) {
-        promotionPiece = await promotionDialog(src.piece[0]);
+    let move;
+    if (afterDialogPiece != undefined) { //костыль вызывается из promotionDialog чтобы сделать наконец-то ход
+        console.log('worked');
+        try {
+            move = game.move({
+                from: src.source,
+                to: src.target,
+                promotion: afterDialogPiece
+            })
+        }
+        catch (error) {
+            return 'snapback';
+        }
+        board.position(game.fen());
+        changeGameStatus(src.piece[0]);
+        return true;
     }
+
+
+    let promotionPiece = 'q'; //if pone promotes user needs to pick a piecie
+    if (isPromotion(src.piece, src.target[1])) {
+        promotionPiece = promotionDialog(src);
+        return 'snapback'; //this func will be called one more time from promotion Dialog
+    }
+    
     try {
         move = game.move({
             from: src.source,
@@ -40,7 +60,9 @@ async function onDrop(src) {
             promotion: promotionPiece
         })
     }
-    catch (error) { }
+    catch (error) {
+        return 'snapback';
+    }
 
     board.position(game.fen());
 
@@ -74,10 +96,10 @@ function changeGameStatus(lastTurn) {
         statusElem.textContent = "Game Over";
         statusElem.style.background = "#ff404058";
         if (game.isCheckmate()) {
-            if (lastTurn === 'w') createColumnOverlay("#ffffffe6", "black", "White won!");
-            else createColumnOverlay("#000000e6", "white", "Black won!")
+            if (lastTurn === 'w') createColumnOverlay("#fffffff0", "black", "White won!");
+            else createColumnOverlay("#000000f0", "white", "Black won!")
         }
-        else createColumnOverlay("#dddddde6", "black", "Draw.");
+        else createColumnOverlay("#ddddddf0", "black", "Draw.");
     }
     //if game is going
     else if (game.turn() === "w") statusElem.innerHTML = "Game in progress<br>White to move"
@@ -103,27 +125,28 @@ function isPromotion(piece, targetRank) {
     else return false;
 }
 
-async function promotionDialog(pieceColor) {
-    return new Promise((resolve) => {
-        let overlay;
-        if (pieceColor === 'w') {
-            overlay = createColumnOverlay("black", "white", '<span class="piece-symbol" data-value="q">♛</span> <span class="piece-symbol" data-value="r">♜</span> <span class="piece-symbol" data-value="b">♝</span> <span class="piece-symbol" data-value="n">♞</span>');
-        } else {
-            overlay = createColumnOverlay("white", "black", '<span class="piece-symbol" data-value="q">♛</span> <span class="piece-symbol" data-value="r">♜</span> <span class="piece-symbol" data-value="b">♝</span> <span class="piece-symbol" data-value="n">♞</span>');
-        }
+async function promotionDialog(src) {
+    let overlay;
+    const pieceColor = src.piece[0];
+    if (pieceColor === 'w') {
+        overlay = createColumnOverlay("black", "white", '<span class="piece-symbol" data-value="q">♛</span> <span class="piece-symbol" data-value="r">♜</span> <span class="piece-symbol" data-value="b">♝</span> <span class="piece-symbol" data-value="n">♞</span>');
+    } else {
+        overlay = createColumnOverlay("white", "black", '<span class="piece-symbol" data-value="q">♛</span> <span class="piece-symbol" data-value="r">♜</span> <span class="piece-symbol" data-value="b">♝</span> <span class="piece-symbol" data-value="n">♞</span>');
+    }
 
-        document.getElementById("board").style.pointerEvents = "none"; //doesn't allow user to make moves while promotion choice
-        overlay.style.fontSize = "5em";
+    document.getElementById("board").style.pointerEvents = "none"; //doesn't allow user to make moves while promotion choice
+    overlay.style.fontSize = "5em";
 
-        const pieces = document.querySelectorAll('.piece-symbol');
-        pieces.forEach(piece => {
-            piece.addEventListener('click', function () {
-                const result = this.getAttribute('data-value');
-                //everything back
-                document.getElementById("board").style.pointerEvents = "auto";
-                overlay.parentNode.removeChild(overlay);
-                resolve(result);
-            });
+    const pieces = document.querySelectorAll('.piece-symbol');
+    pieces.forEach(piece => {
+        piece.addEventListener('click', function () {
+            const result = this.getAttribute('data-value');
+            //everything back
+            document.getElementById("board").style.pointerEvents = "auto";
+            overlay.parentNode.removeChild(overlay);
+            
+            onDrop(src, result);//calls onDrop with known promotion piece
         });
     });
+
 }
