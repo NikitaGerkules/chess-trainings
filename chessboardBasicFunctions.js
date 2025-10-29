@@ -121,3 +121,13 @@ function tryMakeMove(source, target, promotionPiece = 'q') {
 
     return true;
 }
+
+function flipPlayerCards(){
+    let blackCard = document.getElementById("black-card");
+    let whiteCard = document.getElementById("white-card");
+
+    let parent = blackCard.parentNode;
+    let blackClone = blackCard.cloneNode(true);
+    parent.replaceChild(whiteCard.cloneNode(true), blackCard);
+    parent.replaceChild(blackClone, whiteCard);
+}
