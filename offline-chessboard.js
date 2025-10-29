@@ -5,6 +5,7 @@ let board = Chessboard2('board', {
     onDragStart: onDragStart,
     onDrop: onDrop
 });
+changeGameStatus();
 
 function onDragStart(src) {
 
@@ -32,7 +33,7 @@ function onDrop(src) {
     return result;
 }
 
-function changeGameStatus(lastTurnColor) {
+function changeGameStatus(lastTurnColor = 'b') {
     const statusElem = document.getElementById("game-status");
     if (game.isGameOver()) { //if game ended
         statusElem.textContent = "Game Over";
@@ -44,7 +45,14 @@ function changeGameStatus(lastTurnColor) {
         else createColumnOverlay("#ddddddf0", "black", "Draw.");
     }
     //if game is going
-    else if (game.turn() === "w") statusElem.innerHTML = "Game in progress<br>White to move";
-
-    else statusElem.innerHTML = "Game in progress<br>Black to move";
+    else if (game.turn() === "w") {
+        statusElem.innerHTML = "Game in progress<br>White to move";
+        document.getElementById("bottom-card").style.outline = "rgba(15, 231, 80, 0.7) solid 3px";
+        document.getElementById("top-card").style.outline = "";
+    }
+    else {
+        statusElem.innerHTML = "Game in progress<br>Black to move";
+        document.getElementById("top-card").style.outline = "rgba(15, 231, 80, 0.7) solid 3px";
+        document.getElementById("bottom-card").style.outline = "";
+    }
 }
