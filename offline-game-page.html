@@ -7,8 +7,12 @@
     <title>Chess Board with Players</title>
     <link rel="stylesheet" href="https://unpkg.com/@chrisoakman/chessboard2@0.4.0/dist/chessboard2.min.css">
     <style>
+        @import url('https://fonts.googleapis.com/css2?family=Grenze:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap');
+
         body {
-            font-family: Arial, sans-serif;
+            font-family: "Grenze", Arial, sans-serif;
+            font-weight: 500;
+            font-size: 1.5em;
             background-color: #f5f5f5;
             margin: 0;
             display: flex;
@@ -21,7 +25,7 @@
             grid-template-columns: 1fr max(min(50vw, 70vh), 450px) 1fr;
             gap: 1vw;
             padding: 0;
-            width: 100vw;
+            width: 100%;
         }
 
         .container {
@@ -34,7 +38,7 @@
         .player-card {
             border-radius: 8px;
             padding: 15px;
-            width: 25%;
+            width: fit-content;
             box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
             text-align: center;
         }
@@ -54,7 +58,7 @@
 
         .player-rating {
             color: #9a9a9a;
-            font-size: 0.9rem;
+            font-size: 1rem;
         }
 
         #board {
@@ -92,7 +96,7 @@
             box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
         }
 
-        .piece-symbol{
+        .piece-symbol {
             cursor: pointer
         }
     </style>
@@ -103,17 +107,17 @@
         <div>
         </div>
         <div class="container">
-            <h2>Offline Game</h2>
+            <h2 style="margin: 0; padding: 0">Offline Chess Game</h2>
 
             <div id="top-card" class="player-card bg-black">
-                <div class="player-name" style="color: white">Player №2 (black)</div>
+                <div class="player-name" style="color: white">Black player</div>
                 <div class="player-rating">Rating: ???</div>
             </div>
 
             <div id="board"></div>
 
             <div id="bottom-card" class="player-card bg-white">
-                <div class="player-name">Player №1 (white)</div>
+                <div class="player-name">White player</div>
                 <div class="player-rating">Rating: ???</div>
             </div>
         </div>
@@ -124,8 +128,11 @@
         </div>
     </div>
 
+    <script>window.exports = window.exports || {}; </script>
+    <script src="https://unpkg.com/chess.js@1.4.0/dist/cjs/chess.js"></script>
     <script src="https://unpkg.com/@chrisoakman/chessboard2@0.5.0/dist/chessboard2.min.js"></script>
-    <script type="module" src="chessboard.js"></script>
+    <script src="chessboardBasicFunctions.js"></script>
+    <script src="chessboard.js"></script>
 </body>
 
 </html>
