@@ -1,3 +1,4 @@
+
 .sidebar {
     position: fixed;
     top: 0;
@@ -60,7 +61,7 @@
 .save-btn {
     width: 100%;
     padding: 12px;
-    background: #28a745;
+    background: rgba(15, 231, 80, 0.7);
     color: white;
     border: none;
     border-radius: 5px;
@@ -110,8 +111,9 @@ body.dark-theme .option-group label {
     left: 20px;
     padding: 12px 16px;
     font-size: 18px;
+    font-family: inherit;
     cursor: pointer;
-    background: #007bff;
+    background: #b58863;
     color: white;
     border: none;
     border-radius: 8px;

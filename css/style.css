@@ -1,0 +1,92 @@
+@import url('https://fonts.googleapis.com/css2?family=Grenze:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap');
+
+body {
+    font-family: "Grenze", Arial, sans-serif;
+    font-weight: 500;
+    font-size: 1.5em;
+    background-color: #f5f5f5;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.main-wrapper {
+    display: grid;
+    grid-template-columns: 1fr max(min(50vw, 70vh), 450px) 1fr;
+    gap: 1vw;
+    padding: 0;
+    width: 100%;
+}
+
+.container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+}
+
+.player-card {
+    border-radius: 8px;
+    padding: 2%;
+    width: fit-content;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    text-align: center;
+}
+
+.bg-black {
+    background: rgb(19, 19, 19);
+}
+
+.bg-white {
+    background: white;
+}
+
+.player-name {
+    font-weight: bold;
+    margin-bottom: 5px;
+}
+
+.player-rating {
+    color: #9a9a9a;
+    font-size: 1rem;
+}
+
+#board {
+    width: 100%;
+    max-width: 70vh;
+    margin: 10px 0;
+}
+
+.board-overlay {
+    position: absolute;
+    top: 45%;
+    margin-top: 20px;
+    border-radius: 8px;
+    padding: 10px 15px;
+    text-align: center;
+    font-size: 3em;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+.right-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    justify-content: center;
+    align-items: left;
+}
+
+.game-status {
+    margin-top: 20px;
+    background: white;
+    width: fit-content;
+    border-radius: 8px;
+    padding: 10px 15px;
+    text-align: center;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+.piece-symbol {
+    cursor: pointer
+}
