@@ -131,3 +131,13 @@ function flipPlayerCards(){
     parent.replaceChild(whiteCard.cloneNode(true), blackCard);
     parent.replaceChild(blackClone, whiteCard);
 }
+
+function flipOrientation(){
+    if(board.orientation() === "black"){
+        board.orientation('white');
+    }
+    else{
+        board.orientation('black');
+    }
+    flipPlayerCards();
+}

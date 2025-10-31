@@ -6,6 +6,8 @@ let board = Chessboard2('board', {
     onDrop: onDrop
 });
 changeGameStatus();
+flipOrientation();
+flipOrientation();
 
 function onDragStart(src) {
 
@@ -47,12 +49,12 @@ function changeGameStatus(lastTurnColor = 'b') {
     //if game is going
     else if (game.turn() === "w") {
         statusElem.innerHTML = "Game in progress<br>White to move";
-        document.getElementById("white-card").style.outline = "rgba(15, 231, 80, 0.7) solid 3px";
+        document.getElementById("white-card").style.outline = "rgba(15, 231, 80, 0.8) solid 3px";
         document.getElementById("black-card").style.outline = "";
     }
     else {
         statusElem.innerHTML = "Game in progress<br>Black to move";
-        document.getElementById("black-card").style.outline = "rgba(15, 231, 80, 0.7) solid 3px";
+        document.getElementById("black-card").style.outline = "rgba(15, 231, 80, 0.8) solid 3px";
         document.getElementById("white-card").style.outline = "";
     }
 }
