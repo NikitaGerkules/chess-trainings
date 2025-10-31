@@ -42,7 +42,6 @@ body.dark-theme {
     width: calc(clamp(470px, 60vw, 70vh)*0.325);
     position: fixed;
     left: min(20%, 400px);
-    z-index: 1001;
 }
 
 .player-card {
@@ -83,8 +82,7 @@ body.dark-theme {
 
 .board-overlay {
     position: absolute;
-    top: 45%;
-    margin-top: 20px;
+    top: 44%;
     border-radius: 8px;
     padding: 10px 15px;
     text-align: center;
@@ -102,7 +100,6 @@ body.dark-theme {
 }
 
 .game-status {
-    margin-top: 20px;
     background: white;
     width: fit-content;
     border-radius: 8px;
@@ -138,7 +135,10 @@ body.dark-theme .game-status {
     .player-card{
         font-size: 1.25em;
         height: auto;
+    }
 
+    .board-overlay{
+        margin-top: 22px;
     }
 
     .main-wrapper {
