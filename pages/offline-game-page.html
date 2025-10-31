@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Chess Board with Players</title>
     <link rel="stylesheet" href="https://unpkg.com/@chrisoakman/chessboard2@0.4.0/dist/chessboard2.min.css">
+    <link rel="stylesheet" href="../css/sidebar.css">
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Grenze:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap');
 
@@ -103,6 +104,7 @@
 </head>
 
 <body>
+    <button class="sidebar-toggle" onclick="openSidebar()">☰ Меню</button>
     <div class="main-wrapper">
         <div>
         </div>
@@ -131,8 +133,9 @@
     <script>window.exports = window.exports || {}; </script>
     <script src="https://unpkg.com/chess.js@1.4.0/dist/cjs/chess.js"></script>
     <script src="https://unpkg.com/@chrisoakman/chessboard2@0.5.0/dist/chessboard2.min.js"></script>
-    <script src="chessboardBasicFunctions.js"></script>
-    <script src="offline-chessboard.js"></script>
+    <script src="../js/chessboardBasicFunctions.js"></script>
+    <script src="../js/sidebar.js"></script>
+    <script src="../js/offline-chessboard.js"></script>
 </body>
 
 </html>
