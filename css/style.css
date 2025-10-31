@@ -5,7 +5,7 @@
 body {
     font-family: "Grenze", Arial, sans-serif;
     font-weight: 500;
-    font-size: 1.5rem;
+    font-size: calc(clamp(470px, 60vw, 70vh)*0.04);
     background-color: #f5f5f5;
     margin: 0;
     display: flex;
@@ -19,14 +19,16 @@ body.dark-theme {
 }
 
 .main-wrapper {
+    font-size: 1em;
     display: grid;
-    grid-template-columns: 1fr max(min(50vw, 70vh), 450px) 1fr;
+    grid-template-columns: 1fr clamp(470px, 60vw, 70vh) 1fr;
     gap: 1vw;
     padding: 0;
     width: 100%;
 }
 
 .container {
+    font-size: 1em;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -34,17 +36,24 @@ body.dark-theme {
 }
 
 .header {
-    margin: 0;
+    margin-top: 0;
+    margin-left: 10px;
     padding: 0;
-    font-size: 1.5em;
+    width: calc(clamp(470px, 60vw, 70vh)*0.325);
+    position: fixed;
+    left: min(20%, 400px);
+    z-index: 1001;
 }
 
 .player-card {
     border-radius: 8px;
-    padding: 2%;
+    margin: 10px;
+    padding: 0.35em;
     width: fit-content;
     box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
     text-align: center;
+    height: fit-content;
+    font-size: 1.25em;
 }
 
 .bg-black {
@@ -64,12 +73,12 @@ body.dark-theme {
 
 .player-rating {
     color: #9a9a9a;
-    font-size: 1rem;
+    font-size: 0.75em;
 }
 
 #board {
     width: 100%;
-    margin: 10px 0;
+    margin: 0 0;
 }
 
 .board-overlay {
@@ -79,7 +88,7 @@ body.dark-theme {
     border-radius: 8px;
     padding: 10px 15px;
     text-align: center;
-    font-size: calc(max(min(50vw, 70vh), 450px)*0.1);
+    font-size: 2em;
     box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
 }
 
@@ -100,6 +109,7 @@ body.dark-theme {
     padding: 10px 15px;
     text-align: center;
     box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    font-size: 1em;
 }
 
 body.dark-theme .game-status {
@@ -117,10 +127,21 @@ body.dark-theme .game-status {
     }
 
     .header {
+        font-size: 1.5em;
+        position: relative;
+        left: 0;
+        margin: 0;
+        margin-top: 7px;
+        width:auto;
+    }
+
+    .player-card{
         font-size: 1.25em;
+        height: auto;
+
     }
 
     .main-wrapper {
-        grid-template-columns: 1fr min(95%, 65vh) 1fr;
+        grid-template-columns: 1fr clamp(470px, 95%, 65vh) 1fr;
     }
 }

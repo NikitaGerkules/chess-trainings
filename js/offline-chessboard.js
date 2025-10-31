@@ -6,8 +6,6 @@ let board = Chessboard2('board', {
     onDrop: onDrop
 });
 changeGameStatus();
-flipOrientation();
-flipOrientation();
 
 function onDragStart(src) {
 
