@@ -96,6 +96,44 @@ body.dark-theme .sidebar-toggle{
     color: #291404;
 }
 
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.toggle input[type="checkbox"] {
+  width: 40px;
+  height: 20px;
+  appearance: none;
+  background: #ddd;
+  border-radius: 20px;
+  position: relative;
+  cursor: pointer;
+  vertical-align: middle;
+}
+
+.toggle input[type="checkbox"]::before {
+  content: "";
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: white;
+  top: 2px;
+  left: 2px;
+  transition: 0.3s;
+}
+
+.toggle input[type="checkbox"]:checked {
+  background: #4CAF50;
+}
+
+.toggle input[type="checkbox"]:checked::before {
+  left: 22px;
+}
+
 @media (min-width: 768px) {
     .sidebar-toggle {
         display: none;
