@@ -56,7 +56,7 @@ function openSidebar() {
 
 async function loadSidebar() {
     try {
-        const response = await fetch('../components/sidebar.html');
+        const response = await fetch('/components/sidebar/');
 
         const html = await response.text();
 
@@ -65,7 +65,7 @@ async function loadSidebar() {
         initSidebar();
 
     } catch (error) {
-        console.error('Не удалось загрузить шторку:', error);
+        console.error('Error downloading sidebar:', error);
     }
 }
 
