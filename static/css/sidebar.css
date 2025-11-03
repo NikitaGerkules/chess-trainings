@@ -8,7 +8,7 @@
     box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
     transition: left 0.3s ease;
     z-index: 1000;
-    font-size: 1.5rem;
+    font-size: 1rem !important;
 }
 
 .sidebar.open {
@@ -31,6 +31,7 @@
     padding-right: 12px;
     padding-left: 20px;
     padding-bottom: 50px;
+    font-size: 2.5em;
 }
 
 .sidebar-content h3 {
@@ -119,7 +120,10 @@ body.dark-theme .sidebar-menu{
         box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
         transition: left 0.3s ease;
         z-index: 1000;
-        font-size: 1em;
+    }
+
+    .sidebar-content{
+        font-size: calc(clamp(470px, 60vw, 80vh)*0.05);
     }
 
 }
