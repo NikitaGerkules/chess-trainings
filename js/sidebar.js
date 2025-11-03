@@ -14,13 +14,6 @@ class Sidebar {
         document.getElementById('darkMode').addEventListener('change', (e) => {
             this.toggleDarkTheme(e.target.checked);
         });
-        
-        
-        let orientationToggle = document.getElementById('orientation');
-        if(board.orientation()==="black") orientationToggle.checked = true;
-        orientationToggle.addEventListener('change', (e) => {
-            flipOrientation();
-        });
 
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') this.close();

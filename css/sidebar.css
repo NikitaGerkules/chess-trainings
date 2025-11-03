@@ -66,15 +66,15 @@
 }
 
 body.dark-theme .sidebar {
-    background: #3c3c3c;
+    background: #3D3D3D;
     color: white;
 }
 
 body.dark-theme .option-group label {
-    color: #ddd;
+    color: white;
 }
 
-.sidebar-toggle {
+.sidebar-menu {
     position: fixed;
     top: 12px;
     left: 12px;
@@ -91,50 +91,12 @@ body.dark-theme .option-group label {
     transition: all 0.3s ease;
 }
 
-body.dark-theme .sidebar-toggle{
+body.dark-theme .sidebar-menu{
     background: #f0d9b5;
     color: #291404;
 }
 
-.toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  cursor: pointer;
-}
-
-.toggle input[type="checkbox"] {
-  width: 40px;
-  height: 20px;
-  appearance: none;
-  background: #ddd;
-  border-radius: 20px;
-  position: relative;
-  cursor: pointer;
-  vertical-align: middle;
-}
-
-.toggle input[type="checkbox"]::before {
-  content: "";
-  position: absolute;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: white;
-  top: 2px;
-  left: 2px;
-  transition: 0.3s;
-}
-
-.toggle input[type="checkbox"]:checked {
-  background: #4CAF50;
-}
-
-.toggle input[type="checkbox"]:checked::before {
-  left: 22px;
-}
-
-@media (min-width: 768px) {
+@media (min-width: 769px) {
     .sidebar-toggle {
         display: none;
     }
@@ -157,6 +119,7 @@ body.dark-theme .sidebar-toggle{
         box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
         transition: left 0.3s ease;
         z-index: 1000;
+        font-size: 1em;
     }
 
 }
