@@ -4,7 +4,8 @@
     left: -300px;
     width:  300px;
     height: 100%;
-    background: white;
+    background-color: var(--light);
+    color: var(--dark-most);
     box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
     transition: left 0.3s ease;
     z-index: 1000;
@@ -15,6 +16,11 @@
     left: 0;
 }
 
+body.dark-theme .sidebar {
+    background-color: var(--dark);
+    color: var(--light);
+}
+
 .close-btn {
     position: absolute;
     top: 10px;
@@ -23,7 +29,11 @@
     border: none;
     font-size: 24px;
     cursor: pointer;
-    color: #666;
+    color: var(--dark-least);
+}
+
+body.dark-theme .close-btn{
+    color: var(--light-least)
 }
 
 .sidebar-content {
@@ -66,13 +76,8 @@
     visibility: visible;
 }
 
-body.dark-theme .sidebar {
-    background: #3D3D3D;
-    color: white;
-}
-
 body.dark-theme .option-group label {
-    color: white;
+    color: var(--light);
 }
 
 .sidebar-menu {
@@ -115,11 +120,6 @@ body.dark-theme .sidebar-menu{
         top: 0;
         left: 0;
         width: min(19%, 400px);
-        height: 100%;
-        background: white;
-        box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
-        transition: left 0.3s ease;
-        z-index: 1000;
     }
 
     .sidebar-content{

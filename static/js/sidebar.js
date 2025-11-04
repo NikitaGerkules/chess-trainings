@@ -69,4 +69,4 @@ async function loadSidebar() {
     }
 }
 
-loadSidebar();
+document.addEventListener('DOMContentLoaded', () => {loadSidebar();});
