@@ -19,6 +19,10 @@ function drawPossibleMoves(fromSquare) {
     });
 }
 
+function getLegalMoves(fromSquare){
+    return game.moves({ square: fromSquare, verbose: true }).length
+}
+
 function drawChecks() {
     if (game.isCheck()) {
         if (game.turn() === "w") {

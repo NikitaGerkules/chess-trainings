@@ -13,6 +13,9 @@
     z-index: 1000;
     box-shadow: 0 2px 10px rgba(0,0,0,0.1);
 }
+body.dark-theme .topbar{
+    background-color: var(--dark);
+}
 
 .topbar-item {
     flex: 1;
@@ -33,10 +36,18 @@
 }
 
 .container-item {
-    width: 300px;
-    height: 400px;
+    min-width: 300px;
+    min-height: 400px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
     background: var(--light-most);
     border-radius: 8px;
     box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-
+}
+.container-item:hover{
+    cursor:pointer;
+}
+body.dark-theme .container-item{
+    background-color: var(--dark-least);
 }

@@ -3,7 +3,9 @@ let board = Chessboard2('board', {
     position: 'start',
     draggable: true,
     onDragStart: onDragStart,
-    onDrop: onDrop
+    onDrop: onDrop,
+    onMouseenterSquare: onMouseenterSquare,
+    onMouseleaveSquare: onMouseleaveSquare
 });
 changeGameStatus();
 
@@ -17,7 +19,7 @@ function onDragStart(src) {
     if ((game.turn() === 'w' && pieceColor === 'b') || (game.turn() === 'b' && pieceColor === 'w')) { //doesn't allow wrong player to move
         return false;
     }
-
+    
     drawPossibleMoves(src.square);
 
     return true;
@@ -31,6 +33,20 @@ function onDrop(src) {
 
     changeGameStatus(src.piece[0]);
     return result;
+}
+
+function onMouseenterSquare(src) {
+    if (getLegalMoves(src.square) != 0) {
+        drawPossibleMoves(src.square);
+        if (src.piece != null) {
+            document.getElementById('board').style.cursor = 'pointer';
+        }
+    }
+}
+
+function onMouseleaveSquare() {
+    board.clearCircles();
+    document.getElementById('board').style.cursor = 'default';
 }
 
 function changeGameStatus(lastTurnColor = 'b') {
