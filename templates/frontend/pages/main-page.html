@@ -22,25 +22,17 @@
 		<span class="topbar-item">test</span>
 	</div>
 	<div class="container">
-		<div class="container-item" onclick="window.location.href = '{% url 'offline_game' %}'">Ofline Game</div>
-		<div class="container-item">test</div>
-		<div class="container-item">test</div>
-		<div class="container-item">teest</div>
-		<div class="container-item">teeest</div>
-		<div class="container-item">teessst</div>
+		<div class="container-item" onclick="window.location.href = '{% url 'offline_game' %}'">Play Local</div>
+		<div class="container-item">Puzzles</div>
+		<div class="container-item">Play vs Bot</div>
+		<div class="container-item">Game History</div>
 	</div>
+
+	<script src="{% static 'js/basicFunctions.js' %}"></script>
 	<script>
 		document.getElementById('darkMode').addEventListener('change', function () {
 			toggleDarkTheme(this.checked)
 		})
-
-		function toggleDarkTheme(enable) {
-			if (enable) {
-				document.body.classList.add('dark-theme')
-			} else {
-				document.body.classList.remove('dark-theme')
-			}
-		}
 	</script>
 </body>
 

@@ -11,9 +11,11 @@ class Sidebar {
         this.closeBtn.addEventListener('click', () => this.close());
         this.overlay.addEventListener('click', () => this.close());
 
-        document.getElementById('darkMode').addEventListener('change', (e) => {
-            this.toggleDarkTheme(e.target.checked);
-        });
+        document.getElementById('darkMode').addEventListener('change', function () {
+            toggleDarkTheme(this.checked);
+            console.log('triggered theme change');
+        }
+        );
 
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') this.close();
@@ -30,14 +32,6 @@ class Sidebar {
         this.sidebar.classList.remove('open');
         this.overlay.classList.remove('show');
         document.body.style.overflow = 'auto';
-    }
-
-    toggleDarkTheme(enable) {
-        if (enable) {
-            document.body.classList.add('dark-theme');
-        } else {
-            document.body.classList.remove('dark-theme');
-        }
     }
 }
 
@@ -69,4 +63,4 @@ async function loadSidebar() {
     }
 }
 
-document.addEventListener('DOMContentLoaded', () => {loadSidebar();});
+document.addEventListener('DOMContentLoaded', () => { loadSidebar(); });

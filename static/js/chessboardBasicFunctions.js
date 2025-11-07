@@ -145,3 +145,17 @@ function flipOrientation(){
     }
     flipPlayerCards();
 }
+
+function onMouseenterSquare(src) {
+    if (getLegalMoves(src.square) != 0) {
+        drawPossibleMoves(src.square);
+        if (src.piece != null) {
+            document.getElementById('board').style.cursor = 'pointer';
+        }
+    }
+}
+
+function onMouseleaveSquare() {
+    board.clearCircles();
+    document.getElementById('board').style.cursor = 'default';
+}

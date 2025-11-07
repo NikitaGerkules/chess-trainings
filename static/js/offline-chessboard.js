@@ -35,20 +35,6 @@ function onDrop(src) {
     return result;
 }
 
-function onMouseenterSquare(src) {
-    if (getLegalMoves(src.square) != 0) {
-        drawPossibleMoves(src.square);
-        if (src.piece != null) {
-            document.getElementById('board').style.cursor = 'pointer';
-        }
-    }
-}
-
-function onMouseleaveSquare() {
-    board.clearCircles();
-    document.getElementById('board').style.cursor = 'default';
-}
-
 function changeGameStatus(lastTurnColor = 'b') {
     const statusElem = document.getElementById("game-status");
     if (game.isGameOver()) { //if game ended
