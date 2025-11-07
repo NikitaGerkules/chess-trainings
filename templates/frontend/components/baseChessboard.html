@@ -1,0 +1,55 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}{% endblock %}</title>
+    <link rel="icon" href="{% static 'favicon.ico' %}" type="image/x-icon">
+    <link rel="stylesheet" href="https://unpkg.com/@chrisoakman/chessboard2@0.4.0/dist/chessboard2.min.css">
+    <link rel="stylesheet" href="{% static 'css/mainstyle.css' %}">
+    <link rel="stylesheet" href="{% static 'css/gamepages-style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/sidebar.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+    <button class="sidebar-menu" onclick="openSidebar()">☰ Menu</button>
+    <div class="main-wrapper">
+        <div>
+            {%block left_sidebar%}{% endblock %}
+        </div>
+        <div class="container">
+            <h2 class="header">Offline Chess Game</h2>
+
+            <div id="black-card" class="player-card bg-black">
+                <div class="player-name">Black player</div>
+                <div class="player-rating">Rating: ???</div>
+            </div>
+
+            <div id="board"></div>
+
+            <div id="white-card" class="player-card bg-white">
+                <div class="player-name">White player</div>
+                <div class="player-rating">Rating: ???</div>
+            </div>
+        </div>
+        <div class="right-sidebar">
+            {% block right_sidebar %}{% endblock %}
+        </div>
+    </div>
+    {% block content %}{% endblock %}
+
+    {% include "frontend/components/sidebar.html" %}
+
+    <script>window.exports = window.exports || {}; </script>
+    <script src="https://unpkg.com/chess.js@1.4.0/dist/cjs/chess.js"></script>
+    <script src="https://unpkg.com/@chrisoakman/chessboard2@0.5.0/dist/chessboard2.min.js"></script>
+    <script src="{% static 'js/basicFunctions.js' %}"></script>
+    <script src="{% static 'js/chessboardBasicFunctions.js' %}"></script>
+    <script src="{% static 'js/sidebar.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+
+</html>

@@ -99,61 +99,6 @@ body.dark-theme .game-status {
 .piece-symbol {
     cursor: pointer
 }
-
-.toggle {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    cursor: pointer;
-  }
-  
-  .toggle input[type="checkbox"] {
-    width: 40px;
-    height: 20px;
-    appearance: none;
-    background: hsl(0, 0%, 80%);
-    border-radius: 20px;
-    position: relative;
-    cursor: pointer;
-    vertical-align: middle;
-  }
-  
-  .toggle input[type="checkbox"]::before {
-    content: "";
-    position: absolute;
-    width: 16px;
-    height: 16px;
-    border-radius: 50%;
-    background: white;
-    top: 2px;
-    left: 2px;
-    transition: 0.3s;
-  }
-  
-  .toggle input[type="checkbox"]:checked {
-    background: #7D583B;
-  }
-  
-  .toggle input[type="checkbox"]:checked::before {
-    left: 22px;
-  }
-
-  .button {
-    margin: 5px;
-    font: inherit;
-    border: none;
-    border-radius: 8px;
-    background-color: #f0d9b5;
-    color: var(--dark-most);
-    cursor: pointer;
-    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);;
-  }
-
-  body.dark-theme .button{
-    background-color: #7D583B;
-    color: var(--light);
-  }
-
 @media (max-width: 768px) {
     .game-status {
         display: none;

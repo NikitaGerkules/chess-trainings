@@ -1,39 +1,35 @@
+{% extends "frontend/components/base.html" %}
 {% load static %}
-<!DOCTYPE html>
-<html lang="en">
 
-<head>
-	<meta charset="UTF-8" />
-	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-	<title>Train Chess</title>
-	<link rel="stylesheet" href="{% static 'css/mainstyle.css' %}" />
-	<link rel="stylesheet" href="{% static 'css/main-page.css' %}" />
-</head>
+{% block title %}Train Chess{% endblock %}
 
-<body>
-	<div class="topbar">
-		<div class="topbar-item">
-			<span class="toggle">
-				<input type="checkbox" id="darkMode" />
-				<span class="toggle-label">Dark Theme</span>
-			</span>
-		</div>
-		<span class="topbar-item">topbar</span>
-		<span class="topbar-item">test</span>
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/main-page.css' %}" />
+{% endblock %}
+
+{%  block content %}
+<div class="topbar">
+	<div class="topbar-item">
+		<span class="toggle">
+			<input type="checkbox" id="darkMode" />
+			<span class="toggle-label">Dark Theme</span>
+		</span>
 	</div>
-	<div class="container">
-		<div class="container-item" onclick="window.location.href = '{% url 'offline_game' %}'">Play Local</div>
-		<div class="container-item">Puzzles</div>
-		<div class="container-item">Play vs Bot</div>
-		<div class="container-item">Game History</div>
-	</div>
+	<span class="topbar-item">topbar</span>
+	<span class="topbar-item">test</span>
+</div>
+<div class="container">
+	<div class="container-item" onclick="window.location.href = '{% url 'offline_game' %}'">Play Local</div>
+	<div class="container-item">Puzzles</div>
+	<div class="container-item">Play vs Bot</div>
+	<div class="container-item">Game History</div>
+</div>
+{% endblock %}
 
-	<script src="{% static 'js/basicFunctions.js' %}"></script>
-	<script>
-		document.getElementById('darkMode').addEventListener('change', function () {
-			toggleDarkTheme(this.checked)
-		})
-	</script>
-</body>
-
-</html>
+{%block extra_js %}
+<script>
+	document.getElementById('darkMode').addEventListener('change', function () {
+		toggleDarkTheme(this.checked)
+	})
+</script>
+{% endblock %}

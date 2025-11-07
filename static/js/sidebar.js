@@ -1,3 +1,5 @@
+document.addEventListener('DOMContentLoaded', () => { initSidebar(); });
+
 class Sidebar {
     constructor() {
         this.sidebar = document.getElementById('sidebar');
@@ -47,20 +49,3 @@ function openSidebar() {
         sidebarInstance.open();
     }
 }
-
-async function loadSidebar() {
-    try {
-        const response = await fetch('/components/sidebar/');
-
-        const html = await response.text();
-
-        document.body.insertAdjacentHTML('beforeend', html);
-
-        initSidebar();
-
-    } catch (error) {
-        console.error('Error downloading sidebar:', error);
-    }
-}
-
-document.addEventListener('DOMContentLoaded', () => { loadSidebar(); });
