@@ -48,7 +48,7 @@ function drawChecks() {
 
 function createColumnOverlay(backgroundColor, textColor, text) {  //overlay over the board
     const mainWrapper = document.querySelector('.main-wrapper');
-    const secondColumn = mainWrapper.children[1]; // 2nd grid column
+    const secondColumn = mainWrapper.children[1]; // 2nd grid column (one with chessboard)
 
     let overlay = document.createElement('div');
     overlay.className = "board-overlay";

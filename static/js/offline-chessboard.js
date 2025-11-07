@@ -10,10 +10,9 @@ let board = Chessboard2('board', {
 changeGameStatus();
 
 function onDragStart(src) {
+    //console.log('onDragStart - src:', src);
 
     if (game.isGameOver()) return false; //no dragging after game ends
-
-    //console.log('onDragStart - src:', src); 
 
     const pieceColor = src.piece[0]; // 'w' or 'b'   
     if ((game.turn() === 'w' && pieceColor === 'b') || (game.turn() === 'b' && pieceColor === 'w')) { //doesn't allow wrong player to move
@@ -26,7 +25,7 @@ function onDragStart(src) {
 }
 
 function onDrop(src) {
-    console.log('onDrop - src:', src);
+    // console.log('onDrop - src:', src);
     board.clearCircles();
 
     let result = makeUserMove(src); //'snapback' or true
@@ -39,7 +38,8 @@ function onDrop(src) {
 
 function changeGameStatus(lastTurnColor = 'b') {
     const statusElem = document.getElementById("game-status");
-    if (game.isGameOver()) { //if game ended
+
+    if (game.isGameOver()) { 
         statusElem.textContent = "Game Over";
         statusElem.style.background = "#ff404058";
         if (game.isCheckmate()) {
@@ -48,6 +48,7 @@ function changeGameStatus(lastTurnColor = 'b') {
         }
         else createColumnOverlay("#ddddddf0", "black", "Draw.");
     }
+
     //if game is going
     else if (game.turn() === "w") {
         statusElem.innerHTML = "Game in progress<br>White to move";
