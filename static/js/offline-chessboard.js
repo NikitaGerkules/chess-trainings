@@ -26,12 +26,14 @@ function onDragStart(src) {
 }
 
 function onDrop(src) {
-    // console.log('onDrop - src:', src);
+    console.log('onDrop - src:', src);
     board.clearCircles();
 
     let result = makeUserMove(src); //'snapback' or true
-
+    
     changeGameStatus(src.piece[0]);
+
+    if(src.source === src.target) drawPossibleMoves(src.source);
     return result;
 }
 
