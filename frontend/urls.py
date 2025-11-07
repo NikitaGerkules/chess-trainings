@@ -6,5 +6,5 @@ urlpatterns = [
     # Add more URL patterns
 
     path('components/sidebar/', views.sidebar_component, name='sidebar_component'),
-    path('offline-game-page/', views.offline_game, name='offline_game'),
+    path('local-game-page/', views.local_game, name='local_game'),
 ]

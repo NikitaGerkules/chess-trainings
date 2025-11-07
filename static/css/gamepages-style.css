@@ -20,7 +20,7 @@
 .header {
     margin-top: 0;
     margin-left: 10px;
-    padding: 0;
+    padding: 10px;
     width: calc(clamp(470px, 60vw, 70vh)*0.325);
     position: fixed;
     left: min(20%, 400px);
@@ -29,7 +29,7 @@
 .player-card {
     border-radius: 8px;
     margin: 10px;
-    padding: 0.35em;
+    padding: 0.5em;
     width: fit-content;
     box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
     text-align: center;
@@ -79,6 +79,7 @@
     justify-content: center;
     align-items: left;
     font-size: 1.25em;
+    margin-right: 10px;
 }
 
 .game-status {
