@@ -15,7 +15,6 @@ class Sidebar {
 
         document.getElementById('darkMode').addEventListener('change', function () {
             toggleDarkTheme(this.checked);
-            console.log('triggered theme change');
         }
         );
 

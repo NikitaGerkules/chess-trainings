@@ -22,9 +22,10 @@
     margin-top: 0;
     margin-left: 5px;
     padding: 4px;
-    width: calc(clamp(470px, 60vw, 70vh)*0.315);
+    width: calc(clamp(470px, 60vw, 70vh)*0.335);
     position: fixed;
     left: min(20%, 400px);
+    font-size: 1.35em;
 }
 
 .player-card {

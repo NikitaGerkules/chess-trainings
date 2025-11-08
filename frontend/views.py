@@ -10,3 +10,6 @@ def local_game(request):
 
 def sidebar_component(request):
     return render(request, 'frontend/components/sidebar.html')
+
+def bot_game(request):
+    return render(request, 'frontend/pages/bot-game-page.html')

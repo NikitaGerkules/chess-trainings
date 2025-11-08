@@ -18,7 +18,7 @@ function onDragStart(src) {
     if ((game.turn() === 'w' && pieceColor === 'b') || (game.turn() === 'b' && pieceColor === 'w')) { //doesn't allow wrong player to move
         return false;
     }
-    
+
     drawPossibleMoves(src.square);
 
     return true;
@@ -29,17 +29,20 @@ function onDrop(src) {
     board.clearCircles();
 
     let result = makeUserMove(src); //'snapback' or true
-    
+
     changeGameStatus(src.piece[0]);
 
-    if(src.source === src.target) drawPossibleMoves(src.source);
+    if (src.source === src.target && getLegalMoves(src.target)!=0) {
+        drawPossibleMoves(src.source);
+    }
+    
     return result;
 }
 
 function changeGameStatus(lastTurnColor = 'b') {
     const statusElem = document.getElementById("game-status");
 
-    if (game.isGameOver()) { 
+    if (game.isGameOver()) {
         statusElem.textContent = "Game Over";
         statusElem.style.background = "#ff404058";
         if (game.isCheckmate()) {
