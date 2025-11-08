@@ -153,9 +153,11 @@ function onMouseenterSquare(src) {
             document.getElementById('board').style.cursor = 'pointer';
         }
     }
+    drawChecks();
 }
 
 function onMouseleaveSquare() {
     board.clearCircles();
     document.getElementById('board').style.cursor = 'default';
+    drawChecks();
 }
