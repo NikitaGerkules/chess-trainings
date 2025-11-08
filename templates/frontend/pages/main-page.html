@@ -1,7 +1,7 @@
 {% extends "frontend/components/base.html" %}
 {% load static %}
 
-{% block title %}Train Chess{% endblock %}
+{% block title %}Chess Crown{% endblock %}
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/main-page.css' %}" />
@@ -15,8 +15,8 @@
 			<span class="toggle-label">Dark Theme</span>
 		</span>
 	</div>
-	<span class="topbar-item">topbar</span>
-	<span class="topbar-item">test</span>
+	<span class="topbar-item" style="font-size: 2em; font-weight: 800">CHESS CROWN</span>
+	<span class="topbar-item">Log In</span>
 </div>
 <div class="container">
 	<div class="container-item" onclick="window.location.href = '{% url 'local_game' %}'">Play Local</div>

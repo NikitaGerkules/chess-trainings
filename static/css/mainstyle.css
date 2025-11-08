@@ -8,7 +8,7 @@
   --dark-least: hsl(210, 2%, 32%);
   --dark: hsl(210, 2%, 24%);
   --dark-most: hsl(210, 2%, 16%);
-  --grey: hsl(210, 1%, 60%);
+  --grey: hsl(210, 1%, 55%);
 }
 
 body {
@@ -25,6 +25,11 @@ body {
 body.dark-theme {
   background: var(--dark-most);
   color: var(--light-most);
+}
+
+footer {
+  font-size: 0.7em; 
+  color: var(--grey);
 }
 
 .toggle {

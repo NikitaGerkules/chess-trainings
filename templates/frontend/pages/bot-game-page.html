@@ -1,0 +1,16 @@
+{% extends "frontend/components/base-chessboard.html" %}
+{% load static %}
+
+{% block title%}Chess Bot{% endblock %}
+
+{% block header %}Chess Game vs. Bot{% endblock %}
+
+{% block right_sidebar%}
+<div id="game-status" class="game-status">
+    Game in progress
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/local-chessboard.js' %}"></script>
+{% endblock  %}

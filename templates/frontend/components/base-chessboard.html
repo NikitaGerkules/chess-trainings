@@ -24,15 +24,15 @@
             <h2 class="header">{% block header %} Local Chess Game{% endblock %}</h2>
 
             <div id="black-card" class="player-card bg-black">
-                <div class="player-name">Black player</div>
-                <div class="player-rating">Rating: ???</div>
+                <div class="player-name">{% block black_player_name %}Black player{% endblock %}</div>
+                <div class="player-rating">{% block black_player_rating %}{% endblock %}</div>
             </div>
 
             <div id="board"></div>
 
             <div id="white-card" class="player-card bg-white">
-                <div class="player-name">White player</div>
-                <div class="player-rating">Rating: ???</div>
+                <div class="player-name">{% block white_player_name %}White player{% endblock %}</div>
+                <div class="player-rating">{% block white_player_rating%}{% endblock %}</div>
             </div>
         </div>
         <div class="right-sidebar">
