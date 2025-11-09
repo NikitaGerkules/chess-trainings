@@ -1,7 +1,11 @@
 const stockfish = new Worker('/static/js/stockfish/stockfish-17.1-single-a496a04.js');
 
 stockfish.onmessage = function (event) {
-  message = event.data.split(' ');
+  const message = event.data.split(' ');
+  
+  if(message[0]==='uciok'){ //just to ensure stokifsh was loaded properly
+    console.log(event.data);
+  }
 
   if (message[0] === 'bestmove') {
     console.log("log:", event.data);
