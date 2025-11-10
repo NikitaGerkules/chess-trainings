@@ -1,4 +1,5 @@
 let game = new Chess();
+let draggingNow = false;
 let board = Chessboard2('board', {
     position: 'start',
     draggable: true,
@@ -11,6 +12,8 @@ changeGameStatus();
 
 function onDragStart(src) {
     //console.log('onDragStart - src:', src);
+
+    draggingNow = true;
 
     if (game.isGameOver()) return false; //no dragging after game ends
 
@@ -27,6 +30,8 @@ function onDragStart(src) {
 function onDrop(src) {
     // console.log('onDrop - src:', src);
     board.clearCircles();
+
+    draggingNow = false;
 
     let result = makeUserMove(src); //'snapback' or true
 

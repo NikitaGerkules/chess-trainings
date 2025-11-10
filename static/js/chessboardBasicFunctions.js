@@ -89,6 +89,8 @@ async function promotionDialog(src) {
 
             tryMakeMove(src.source, src.target, result);
             changeGameStatus(src.piece[0]);
+
+            if (typeof botGame != 'undefined' && botGame === true) makeBotMove(game.fen());
         });
     });
 }

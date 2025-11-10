@@ -1,4 +1,4 @@
-const stockfish = new Worker('/static/js/stockfish/stockfish-17.1-single-a496a04.js');
+const stockfish = new Worker('/static/js/stockfish-17.1-asm-341ff22.js');
 stockfish.postMessage('uci');
 stockfish.postMessage('isready');
 stockfish.postMessage('setoption name Skill Level value 1');
@@ -16,7 +16,9 @@ let board = Chessboard2('board', {
 let playerColor = 'w';
 let botColor = 'b';
 let botStrengh = '1';
-let bestmoveMesssage = 'go depth ' + botStrengh; 
+let bestmoveMesssage = 'go depth ' + botStrengh;
+
+let botGame = true;
 
 changeGameStatus(botColor);
 
@@ -100,9 +102,9 @@ stockfish.onmessage = function (event) {
 
   if (message[0] === 'bestmove') { //makes best move after this call
     // console.log("log:", event.data);
-    const fromSquare = message[1][0]+message[1][1];
-    const targetSquare = message[1][2]+message[1][3];
-    const promotionPiece = 'q';
+    let fromSquare = message[1][0]+message[1][1];
+    let targetSquare = message[1][2]+message[1][3];
+    let promotionPiece = 'q';
     if (message[1].length === 5){
       promotionPiece = message[1][4];
     }
@@ -110,6 +112,7 @@ stockfish.onmessage = function (event) {
     
     tryMakeMove(fromSquare, targetSquare, promotionPiece); //always valid therefore always success
     board.clearCircles();
+    drawChecks();
     changeGameStatus(botColor);
   }
 };
