@@ -19,7 +19,7 @@ function drawPossibleMoves(fromSquare) {
     });
 }
 
-function getLegalMoves(fromSquare){
+function getLegalMoves(fromSquare) {
     return game.moves({ square: fromSquare, verbose: true }).length
 }
 
@@ -126,7 +126,7 @@ function tryMakeMove(source, target, promotionPiece = 'q') {
     return true;
 }
 
-function flipPlayerCards(){
+function flipPlayerCards() {
     let blackCard = document.getElementById("black-card");
     let whiteCard = document.getElementById("white-card");
 
@@ -136,17 +136,20 @@ function flipPlayerCards(){
     parent.replaceChild(blackClone, whiteCard);
 }
 
-function flipOrientation(){
-    if(board.orientation() === "black"){
+function flipOrientation() {
+    if (board.orientation() === "black") {
         board.orientation('white');
     }
-    else{
+    else {
         board.orientation('black');
     }
     flipPlayerCards();
 }
 
 function onMouseenterSquare(src) {
+    if (typeof botColor != 'undefined') {
+        if(botColor === game.turn()) return false;
+    }
     if (getLegalMoves(src.square) != 0) {
         drawPossibleMoves(src.square);
         if (src.piece != null) {

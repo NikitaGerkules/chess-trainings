@@ -1,29 +1,6 @@
 const stockfish = new Worker('/static/js/stockfish/stockfish-17.1-single-a496a04.js');
-
-stockfish.onmessage = function (event) {
-  const message = event.data.split(' ');
-  
-  if(message[0]==='uciok'){ //just to ensure stokifsh was loaded properly
-    console.log(event.data);
-  }
-
-  if (message[0] === 'bestmove') {
-    console.log("log:", event.data);
-  }
-};
-
 stockfish.postMessage('uci');
 stockfish.postMessage('isready');
-
-function getBestMove(fen) {
-  stockfish.postMessage(`position fen ${fen}`);
-  stockfish.postMessage('go depth 15');
-}
-
-const startpos = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
-stockfish.postMessage(`position fen ${startpos}`);
-
-
 
 let game = new Chess();
 let board = Chessboard2('board', {
@@ -34,15 +11,20 @@ let board = Chessboard2('board', {
   onMouseenterSquare: onMouseenterSquare,
   onMouseleaveSquare: onMouseleaveSquare
 });
-changeGameStatus();
+
+let playerColor = 'w';
+let botColor = 'b';
+let botStrengh = '1';
+let bestmoveMesssage = 'go depth ' + botStrengh; 
+
+changeGameStatus(botColor);
 
 function onDragStart(src) {
   //console.log('onDragStart - src:', src);
 
   if (game.isGameOver()) return false; //no dragging after game ends
 
-  const pieceColor = src.piece[0]; // 'w' or 'b'   
-  if ((game.turn() === 'w' && pieceColor === 'b') || (game.turn() === 'b' && pieceColor === 'w')) { //doesn't allow wrong player to move
+  if (game.turn() != playerColor) { //doesn't allow player to drag piecies while bot is thinking
     return false;
   }
 
@@ -60,6 +42,9 @@ function onDrop(src) {
   changeGameStatus(src.piece[0]);
 
   if (src.source === src.target) drawPossibleMoves(src.source);
+
+  if (result != 'snapback') makeBotMove(game.fen()); 
+
   return result;
 }
 
@@ -88,3 +73,35 @@ function changeGameStatus(lastTurnColor = 'b') {
     document.getElementById("white-card").style.outline = "";
   }
 }
+
+function makeBotMove(fen) {
+  stockfish.postMessage(`position fen ${fen}`);
+  stockfish.postMessage(bestmoveMesssage);
+  // stockfish.postMessage('go movetime 10000');
+}
+
+stockfish.onmessage = function (event) {
+  
+  // console.log(event.data);
+
+  const message = event.data.split(' ');
+  
+  if(message[0]==='uciok'){ //just to ensure stokifsh was loaded properly
+    console.log(event.data);
+  }
+
+  if (message[0] === 'bestmove') { //makes best move after this call
+    // console.log("log:", event.data);
+    const fromSquare = message[1][0]+message[1][1];
+    const targetSquare = message[1][2]+message[1][3];
+    const promotionPiece = 'q';
+    if (message[1].length === 5){
+      promotionPiece = message[1][4];
+    }
+    // console.log("result:", fromSquare, targetSquare, promotionPiece);
+    
+    tryMakeMove(fromSquare, targetSquare, promotionPiece); //always valid therefore always success
+    board.clearCircles();
+    changeGameStatus(botColor);
+  }
+};
