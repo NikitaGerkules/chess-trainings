@@ -147,6 +147,8 @@ function flipOrientation() {
 }
 
 function onMouseenterSquare(src) {
+    if(draggingNow) return false;
+
     if (typeof botColor != 'undefined') {
         if(botColor === game.turn()) return false;
     }
@@ -160,6 +162,8 @@ function onMouseenterSquare(src) {
 }
 
 function onMouseleaveSquare() {
+    if(draggingNow) return false;
+
     board.clearCircles();
     document.getElementById('board').style.cursor = 'default';
     drawChecks();

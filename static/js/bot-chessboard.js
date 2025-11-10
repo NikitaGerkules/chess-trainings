@@ -1,6 +1,7 @@
 const stockfish = new Worker('/static/js/stockfish/stockfish-17.1-single-a496a04.js');
 stockfish.postMessage('uci');
 stockfish.postMessage('isready');
+stockfish.postMessage('setoption name Skill Level value 1');
 
 let game = new Chess();
 let board = Chessboard2('board', {
@@ -19,8 +20,12 @@ let bestmoveMesssage = 'go depth ' + botStrengh;
 
 changeGameStatus(botColor);
 
+let draggingNow = false;
+
 function onDragStart(src) {
   //console.log('onDragStart - src:', src);
+
+  draggingNow = true;
 
   if (game.isGameOver()) return false; //no dragging after game ends
 
@@ -35,6 +40,9 @@ function onDragStart(src) {
 
 function onDrop(src) {
   // console.log('onDrop - src:', src);
+
+  draggingNow = false;
+
   board.clearCircles();
 
   let result = makeUserMove(src); //'snapback' or true
@@ -76,8 +84,8 @@ function changeGameStatus(lastTurnColor = 'b') {
 
 function makeBotMove(fen) {
   stockfish.postMessage(`position fen ${fen}`);
-  stockfish.postMessage(bestmoveMesssage);
-  // stockfish.postMessage('go movetime 10000');
+  // stockfish.postMessage(bestmoveMesssage);
+  stockfish.postMessage('go movetime 1');
 }
 
 stockfish.onmessage = function (event) {
