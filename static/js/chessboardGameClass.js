@@ -1,4 +1,4 @@
-class ChessdGame {
+class ChessGame {
 
     constructor(playerColor = 'w', botGame = false, botSkillLevel = 1, botDepth = 1, startPostion = 'start') {
 
@@ -55,15 +55,17 @@ class ChessdGame {
     }
 
     onDragStart(src) {
-        //console.log('onDragStart - src:', src);
-
-        this.draggingNow = true;
+        // console.log('onDragStart - src:', src);
 
         if (this.game.isGameOver()) return false; //no dragging after game ends
 
-        if (this.game.turn() != this.playerColor) { //doesn't allow player to drag piecies while bot is thinking
+        if (this.botGame && this.game.turn() != this.playerColor) { //doesn't allow player to drag piecies while bot is thinking
             return false;
         }
+
+        if (this.game.turn() != src.piece[0]) return false; //doesn't allow wrong player to move;
+
+        this.draggingNow = true;
 
         this.drawPossibleMoves(src.square);
 
@@ -95,10 +97,10 @@ class ChessdGame {
             statusElem.textContent = "Game Over";
             statusElem.style.background = "#ff404058";
             if (this.game.isCheckmate()) {
-                if (lastTurnColor === 'w') createColumnOverlay("#fffffff0", "black", "White won!");
-                else createColumnOverlay("#000000f0", "white", "Black won!")
+                if (lastTurnColor === 'w') this.createColumnOverlay("#fffffff0", "black", "White won!");
+                else this.createColumnOverlay("#000000f0", "white", "Black won!")
             }
-            else createColumnOverlay("#ddddddf0", "black", "Draw.");
+            else this.createColumnOverlay("#ddddddf0", "black", "Draw.");
         }
 
         //if game is going
@@ -218,7 +220,7 @@ class ChessdGame {
         if (!result) return 'snapback';
         if (result && this.isPromotion(src.piece, src.target[1], src.source[1])) {
             this.game.undo();
-            this.board.position(game.fen());
+            this.board.position(this.game.fen());
             // console.log(game.fen());
             this.promotionDialog(src);
             // console.log("promotion dialog triggered");
