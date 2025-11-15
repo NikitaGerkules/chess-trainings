@@ -13,9 +13,5 @@ venv.bak/
 *.sqlite3
 *.db
 
-.env
-.env.*
-!.env.example
-
 package-lock.json
 package.json
