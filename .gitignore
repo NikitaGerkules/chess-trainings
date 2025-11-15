@@ -16,3 +16,6 @@ venv.bak/
 .env
 .env.*
 !.env.example
+
+package-lock.json
+package.json
