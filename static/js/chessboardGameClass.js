@@ -41,7 +41,7 @@ class ChessGame {
                     if (message[1].length === 5) {
                         promotionPiece = message[1][4];
                     }
-                    // console.log("result:", fromSquare, targetSquare, promotionPiece);
+                    console.log("result:", fromSquare, targetSquare, promotionPiece);
 
                     this.tryMakeMove(fromSquare, targetSquare, promotionPiece); //always valid therefore always success
                     this.board.clearCircles();
@@ -85,7 +85,7 @@ class ChessGame {
 
         if (src.source === src.target) this.drawPossibleMoves(src.source);
 
-        if (result != 'snapback' && this.botGame) this.makeBotMove(this.game.fen());
+        if (result != 'snapback' && this.botGame && !(this.game.isCheckmate())) this.makeBotMove(this.game.fen());
 
         return result;
     }
