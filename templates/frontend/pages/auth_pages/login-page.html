@@ -1,0 +1,40 @@
+{% extends "frontend/components/base.html" %}
+{% load static %}
+
+{% block title %}Sign In{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/formpages.css' %}" />
+{% endblock %}
+
+{%  block content %}
+
+<div class="container">
+    <h3>Sign In</h3>
+
+    <form method="POST">
+        {% csrf_token %}
+        <label>Username:</label>
+        <input type="text" name="username" required>
+
+        <label>Password:</label>
+        <input type="password" name="password" required>
+
+        <button class="button" type="submit">Sign In</button>
+
+    </form>
+
+    {% for message in messages %}
+    <div class="error">{{ message }}</div>
+    {% endfor %}
+</div>
+
+{% endblock %}
+
+{%block extra_js %}
+{% comment %} <script>
+    document.getElementById('darkMode').addEventListener('change', function () {
+        toggleDarkTheme(this.checked)
+    })
+</script> {% endcomment %}
+{% endblock %}

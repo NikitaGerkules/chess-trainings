@@ -1,0 +1,38 @@
+{% extends "frontend/components/base.html" %}
+{% load static %}
+
+{% block title %}Register{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/formpages.css' %}" />
+{% endblock %}
+
+{%  block content %}
+<div class="container">
+	<h2>Register</h2>
+
+	<form method="POST">
+		{% csrf_token %}
+
+		<label>Username</label>
+		<input type="text" name="username" required>
+
+		<label>Password</label>
+		<input type="password" name="password" required>
+		<input type="password2" name="password" required>
+
+		<button type="submit">Create account</button>
+	</form>
+</div>
+{% for message in messages %}
+<p>{{ message }}</p>
+{% endfor %}
+{% endblock %}
+
+{%block extra_js %}
+<script>
+	document.getElementById('darkMode').addEventListener('change', function () {
+		toggleDarkTheme(this.checked)
+	})
+</script>
+{% endblock %}
