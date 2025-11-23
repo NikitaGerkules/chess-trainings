@@ -1,5 +1,3 @@
-initSidebar();
-
 class Sidebar {
     constructor() {
         this.sidebar = document.getElementById('sidebar');
@@ -37,6 +35,8 @@ class Sidebar {
 }
 
 let sidebarInstance = null;
+initSidebar();
+
 
 function initSidebar() {
     sidebarInstance = new Sidebar();

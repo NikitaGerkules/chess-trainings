@@ -1,11 +1,12 @@
 class ChessGame {
 
-    constructor(playerColor = 'w', botGame = false, botSkillLevel = 1, botDepth = 1, startPostion = 'start') {
+    constructor(botGame = false, playerColor = "w", botLevel = 6, startPostion = 'start') {
 
         this.playerColor = playerColor;
         this.botGame = botGame;
-        this.botSkillLevel = botSkillLevel;
-        this.botDepth = botDepth;
+        this.botLevel = botLevel;
+        this.botElo = BOT_ELO_FOR_LVL[botLevel - 1];
+        this.botDepth = BOT_DEPTHS_FOR_LVL[botLevel - 1];
         this.draggingNow = false;
 
         this.game = new Chess();
@@ -20,18 +21,22 @@ class ChessGame {
 
         if (botGame) {
             this.stockfish = new Worker('/static/js/stockfish-17.1-asm-341ff22.js');
-            this.stockfish.postMessage('uci');
-            this.stockfish.postMessage('isready');
-            this.stockfish.postMessage(`setoption name Skill Level value ${botSkillLevel}`);
+
             this.stockfish.onmessage = (event) => {
-
-                // console.log(event.data);
-
                 const message = event.data.split(' ');
+               // console.log(message);
 
-                if (message[0] === 'uciok') { //just to ensure stokifsh was loaded properly
-                    console.log(event.data);
+                if (message[0] === "uciok") {
+                    this.stockfish.postMessage("setoption name UCI_LimitStrength value true");
+                    this.stockfish.postMessage(`setoption name UCI_Elo value ${this.botElo}`);
+                    this.stockfish.postMessage("isready");
                 }
+
+                if (message[0] === "readyok") { //just to ensure stokifsh was loaded properly
+                    console.log(message[0]); 
+                }
+
+                
 
                 if (message[0] === 'bestmove') { //makes best move after this call
                     // console.log("log:", event.data);
@@ -49,9 +54,29 @@ class ChessGame {
                     this.changeGameStatus(this.botColor);
                 }
             };
+
+            this.stockfish.postMessage("uci");
+
+            document.getElementById('game-status').style.display = 'none';
+            const whiteName = document.getElementById('white_player_name');
+            const blackName = document.getElementById('black_player_name');
+            if (playerColor === 'w') {
+                whiteName.innerText = DJANGO_INFO.username;
+                blackName.innerText = 'Chess Bot';
+                document.getElementById('black_player_rating').innerText = `lvl. ${this.botLevel}`;
+            }
+            else {
+                blackName.innerText = DJANGO_INFO.username;
+                whiteName.innerText = 'Chess Bot';
+                document.getElementById('white_player_rating').innerText = `lvl. ${this.botLevel}`;
+            }
         }
 
-        if (this.playerColor === 'b') this.flipOrientation();
+        if (this.playerColor === 'b') {
+            this.flipOrientation();
+            this.changeGameStatus('w');
+        }
+        else this.changeGameStatus('b');
     }
 
     onDragStart(src) {
@@ -102,7 +127,6 @@ class ChessGame {
             }
             else this.createColumnOverlay("#ddddddf0", "black", "Draw.");
         }
-
         //if game is going
         else if (this.game.turn() === "w") {
             statusElem.innerHTML = "Game in progress<br>White to move";
@@ -271,7 +295,7 @@ class ChessGame {
     onMouseenterSquare(src) {
         if (this.draggingNow) return false;
 
-        if (this.botColor === this.game.turn()) return false;
+        if (this.playerColor != this.game.turn()) return false;
 
         if (this.game.moves({ square: src.square, verbose: true }).length != 0) {
             this.drawPossibleMoves(src.square);
@@ -291,3 +315,7 @@ class ChessGame {
     }
 
 }
+
+const BOT_DEPTHS_FOR_LVL = [1, 3, 7, 9, 12, 17]
+
+const BOT_ELO_FOR_LVL = [1320, 1450, 1600, 1900, 2500, 2700]

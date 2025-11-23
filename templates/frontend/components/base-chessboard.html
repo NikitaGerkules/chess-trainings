@@ -23,7 +23,7 @@
         <div class="container">
             <div id="black-card" class="player-card bg-black">
                 <div class="player-name" id="black_player_name">Black player</div>
-                <div class="player-rating" id="black_player_name"></div>
+                <div class="player-rating" id="black_player_rating"></div>
             </div>
 
             <div id="board"></div>
@@ -42,7 +42,11 @@
     {% block content %}{% endblock %}
 
     {% include "frontend/components/sidebar.html" %}
-
+    <script>
+        const DJANGO_INFO = {
+            username: "{{ user.username|escapejs }}"
+        };
+    </script>
     <script>window.exports = window.exports || {}; </script>
     <script src="https://unpkg.com/chess.js@1.4.0/dist/cjs/chess.js"></script>
     <script src="https://unpkg.com/@chrisoakman/chessboard2@0.5.0/dist/chessboard2.min.js"></script>

@@ -13,7 +13,7 @@
   --brown-light: hsl(37, 66%, 83%);
   --brown: hsl(27, 36%, 55%);
   --broown-dark: hsl(26, 36%, 36%);
-  --mainsize: clamp(470px, 80vh, 60vw);
+  --mainsize: clamp(470px, 75vh, 60vw);
 }
 
 body {

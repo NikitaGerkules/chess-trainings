@@ -1,1 +1,1 @@
-let game = new ChessGame('w', true, 1, 1);
+let game = new ChessGame(true, 'w');
