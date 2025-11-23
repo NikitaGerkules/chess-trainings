@@ -26,10 +26,10 @@
     <form method="POST">
         {% csrf_token %}
         <label>Username:</label>
-        <input type="text" name="username" required>
+        <input class="form-input" type="text" name="username" required>
 
         <label>Password:</label>
-        <input type="password" name="password" required>
+        <input class="form-input" type="password" name="password" required>
 
         <button class="button" type="submit">Sign In</button>
 
@@ -40,12 +40,4 @@
     {% endfor %}
 </div>
 
-{% endblock %}
-
-{%block extra_js %}
-<script>
-    document.getElementById('darkMode').addEventListener('change', function () {
-        toggleDarkTheme(this.checked)
-    })
-</script>
 {% endblock %}

@@ -90,7 +90,7 @@ body.dark-theme .option-group label {
     font-size: 18px;
     font-family: inherit;
     cursor: pointer;
-    background: #b58863;
+    background: hsl(27, 36%, 55%);
     color: white;
     border: none;
     border-radius: 8px;
@@ -125,7 +125,7 @@ body.dark-theme .sidebar-menu{
     }
 
     .sidebar-content{
-        font-size: calc(clamp(470px, 60vw, 80vh)*0.04);
+        font-size: calc(var(--mainsize)*0.04);
     }
 
 }

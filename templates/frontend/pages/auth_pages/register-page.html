@@ -26,15 +26,15 @@
     <form method="POST">
         {% csrf_token %}
         <label>Username:</label>
-        <input type="text" name="username" required>
+        <input class="form-input" type="text" name="username" required>
 		
 		<label>Email:</label>
-		<input type="text" name="email" required>
+		<input class="form-input" type="text" name="email" required>
 
         <label>Password:</label>
-        <input type="password" name="password" required>
+        <input class="form-input" type="password" name="password" required>
 		<label>Confirm password:</label>
-        <input type="password" name="password2" required>
+        <input class="form-input" type="password" name="password2" required>
 
         <button class="button" type="submit">Register</button>
 
@@ -48,12 +48,4 @@
 {% for message in messages %}
 <p>{{ message }}</p>
 {% endfor %}
-{% endblock %}
-
-{%block extra_js %}
-<script>
-	document.getElementById('darkMode').addEventListener('change', function () {
-		toggleDarkTheme(this.checked)
-	})
-</script>
 {% endblock %}

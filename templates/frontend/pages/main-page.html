@@ -17,7 +17,7 @@
 	</div>
 	<span class="topbar-item" style="font-size: 2em; font-weight: 800">CHESS CROWN</span>
 	{% if user.is_authenticated%}
-	<span class="topbar-item">{{user.username}}👤</span>
+	<span class="topbar-item" id="username">{{user.username}}👤</span>
 	{%else%}
 	<span class="topbar-item" onclick="window.location.href = '{% url 'login'%}'">Log In</span>
 	{% endif %}
@@ -35,5 +35,10 @@
 	document.getElementById('darkMode').addEventListener('change', function () {
 		toggleDarkTheme(this.checked)
 	})
+</script>
+<script>
+	function showLogout(){
+		let username = document.getElementById('username');
+	}
 </script>
 {% endblock %}

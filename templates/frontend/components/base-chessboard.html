@@ -21,8 +21,6 @@
             {%block left_sidebar%}{% endblock %}
         </div>
         <div class="container">
-            <h2 class="header">{% block header %} Local Chess Game{% endblock %}</h2>
-
             <div id="black-card" class="player-card bg-black">
                 <div class="player-name" id="black_player_name">Black player</div>
                 <div class="player-rating" id="black_player_name"></div>
@@ -36,6 +34,7 @@
             </div>
         </div>
         <div class="right-sidebar">
+            <div class="right-sidebar-item" style="font-size: 1.25em;">{% block header %} Local Chess Game{% endblock %}</div>
             {% block right_sidebar %}{% endblock %}
         </div>
     </div>

@@ -1,4 +1,4 @@
-document.addEventListener('DOMContentLoaded', () => { initSidebar(); });
+initSidebar();
 
 class Sidebar {
     constructor() {
