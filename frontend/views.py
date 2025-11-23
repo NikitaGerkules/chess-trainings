@@ -25,11 +25,11 @@ def register_view(request):
         password2 = request.POST['password2']
         
         if password != password2:
-            messages.error(request, 'Пароли не совпадают')
+            messages.error(request, 'Passwords do not match')
             return render(request, 'frontend/pages/auth_pages/register-page.html')
         
         if User.objects.filter(username=username).exists():
-            messages.error(request, 'Пользователь с таким именем уже существует')
+            messages.error(request, 'User with this username already exists')
             return render(request, 'frontend/pages/auth_pages/register-page.html')
         
         user = User.objects.create_user(
@@ -39,8 +39,8 @@ def register_view(request):
         )
         
         login(request, user)
-        messages.success(request, 'Регистрация успешна!')
-        return redirect('profile')
+        messages.success(request, 'Rgistered successfully!')
+        return redirect('index')
     
     return render(request, 'frontend/pages/auth_pages/register-page.html')
 

@@ -8,22 +8,43 @@
 {% endblock %}
 
 {%  block content %}
-<div class="container">
-	<h2>Register</h2>
 
-	<form method="POST">
-		{% csrf_token %}
-
-		<label>Username</label>
-		<input type="text" name="username" required>
-
-		<label>Password</label>
-		<input type="password" name="password" required>
-		<input type="password2" name="password" required>
-
-		<button type="submit">Create account</button>
-	</form>
+<div class="topbar">
+    <div class="topbar-item">
+        <span class="toggle">
+            <input type="checkbox" id="darkMode" />
+            <span class="toggle-label">Dark Theme</span>
+        </span>
+    </div>
+    <span class="topbar-item, pointer" style="font-size: 2em; font-weight: 800" onclick="window.location.href = '{% url 'index'%}'">CHESS CROWN</span>
+    <span class="topbar-item"></span>
 </div>
+
+<div class="container">
+    <h3>Register</h3>
+
+    <form method="POST">
+        {% csrf_token %}
+        <label>Username:</label>
+        <input type="text" name="username" required>
+		
+		<label>Email:</label>
+		<input type="text" name="email" required>
+
+        <label>Password:</label>
+        <input type="password" name="password" required>
+		<label>Confirm password:</label>
+        <input type="password" name="password2" required>
+
+        <button class="button" type="submit">Register</button>
+
+    </form>
+
+    {% for message in messages %}
+    <div class="error">{{ message }}</div>
+    {% endfor %}
+</div>
+
 {% for message in messages %}
 <p>{{ message }}</p>
 {% endfor %}

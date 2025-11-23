@@ -5,7 +5,7 @@
   --light-least: hsl(210, 2%, 92%);
   --light: hsl(210, 2%, 96%);
   --light-most: hsl(210, 2%, 98%);
-  --dark-least: hsl(210, 2%, 32%);
+  --dark-least: hsl(210, 2%, 30%);
   --dark: hsl(210, 2%, 24%);
   --dark-most: hsl(210, 2%, 16%);
   --grey: hsl(210, 1%, 55%);
@@ -87,3 +87,11 @@ body.dark-theme .button {
   background-color: #7D583B;
   color: var(--light);
 }
+
+.pointer{
+}
+
+.pointer:hover{
+  cursor: pointer;
+}
+
