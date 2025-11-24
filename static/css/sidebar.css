@@ -90,7 +90,7 @@ body.dark-theme .option-group label {
     font-size: 18px;
     font-family: inherit;
     cursor: pointer;
-    background: var(--brown-light);
+    background: var(--brown);
     color: white;
     border: none;
     border-radius: 8px;
@@ -99,9 +99,17 @@ body.dark-theme .option-group label {
     transition: all 0.3s ease;
 }
 
+.sidebar-menu:hover {
+    background: var(--brown-accent);
+}
+
 body.dark-theme .sidebar-menu{
-    background: #f0d9b5;
-    color: #291404;
+    background: var(--brown-light);
+    color: var(--brown-darkest);
+}
+
+body.dark-theme .sidebar-menu:hover {
+    background: var(--brown-light-accent);
 }
 
 @media (min-width: 769px) {

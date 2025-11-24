@@ -9,12 +9,15 @@
   --dark: hsl(210, 2%, 24%);
   --dark-most: hsl(210, 2%, 16%);
   --grey: hsl(210, 1%, 52%);
+  --grey-dark: hsl(210, 1%, 40%);
   --grey-light: hsl(210, 1%, 75%);
   --brown-light-accent: hsl(37, 66%, 75%);
   --brown-light: hsl(37, 66%, 83%);
   --brown: hsl(27, 36%, 55%);
+  --brown-accent: hsl(27, 36%, 63%);
   --brown-dark: hsl(26, 36%, 36%);
   --brown-dark-accent: hsl(26, 36%, 44%);
+  --brown-darkest: hsl(26, 82%, 9%);
   --mainsize: clamp(470px, 75vh, 60vw);
   --shadow: rgba(0, 0, 0, 0.1);
   --shadow-dark: rgba(0, 0, 0, 0.2);

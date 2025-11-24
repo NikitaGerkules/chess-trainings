@@ -62,10 +62,16 @@ body.dark-theme .topbar {
 
 .container-item:hover {
     cursor: pointer;
+    background-color: var(--light);
+    box-shadow: 0 5px 10px var(--shadow-dark);
 }
 
 body.dark-theme .container-item {
     background-color: var(--dark-least);
+}
+
+body.dark-theme .container-item:hover{
+    background-color: var(--grey-dark);
 }
 
 .topbar-list {
