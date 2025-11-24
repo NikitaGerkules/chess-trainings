@@ -20,10 +20,10 @@
     <span class="topbar-item" style="font-size: 2em; font-weight: 800">CHESS CROWN</span>
     {% if user.is_authenticated %}
       <div class="topbar-item">
-        <span class="pointer topbar-list list-trigger" style="z-index: 1000000;" id="username">{{ user.username }}👤</span>
+        <span class="pointer topbar-list list-trigger" style="z-index: 101;" id="username">{{ user.username }}👤</span>
         <div class="list-item-wrapper">
           <div class="list-item">
-            <button class="button" style="z-index: 10000;"onclick="window.location.href = '{% url 'logout'%}'">Log Out</button>
+            <button class="button" style="z-index: 100;"onclick="window.location.href = '{% url 'logout'%}'">Log Out</button>
           </div>
         </div>
       </div>
