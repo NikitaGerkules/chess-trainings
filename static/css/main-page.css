@@ -26,7 +26,7 @@ body.dark-theme .topbar {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    width: fit-content;
+    width: 100%;
 }
 
 .container {
@@ -42,7 +42,7 @@ body.dark-theme .topbar {
     box-sizing: border-box;
 }
 
-.container > *:last-child:nth-child(odd) {
+.container>*:last-child:nth-child(odd) {
     grid-column: 1 / -1;
     justify-self: center;
     width: calc(50% - 60px);
@@ -89,7 +89,7 @@ body.dark-theme .container-item {
     box-sizing: content-box;
 }
 
-body.dark-theme .list-item{
+body.dark-theme .list-item {
     background-color: var(--dark);
 }
 
@@ -108,7 +108,14 @@ body.dark-theme .list-item{
 @media (max-width: 768px) {
     .container {
         grid-template-columns: 1fr;
-        grid-template-rows: repeat(4, 1fr);
+        grid-template-rows: auto;
         height: calc(100vh - 110px);
+    }
+
+    .container>*:last-child:nth-child(odd) {
+        /* just to overwrite desctop one */
+        grid-column: auto;
+        width: auto;
+        justify-self: auto;
     }
 }

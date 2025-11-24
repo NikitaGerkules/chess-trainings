@@ -29,7 +29,9 @@ Chess Crown
 		</div>
 	</div>
 	{% else %}
-	<span class="topbar-item pointer" onclick="window.location.href = '{% url 'login' %}'">Log In</span>
+	<div class="topbar-item">
+		<span class="pointer" onclick="window.location.href = '{% url 'login' %}'">Log In</span>
+	</div>
 	{% endif %}
 </div>
 <div class="container">
