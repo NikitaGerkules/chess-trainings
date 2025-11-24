@@ -295,7 +295,7 @@ class ChessGame {
     onMouseenterSquare(src) {
         if (this.draggingNow) return false;
 
-        if (this.playerColor != this.game.turn()) return false;
+        if ((this.playerColor != this.game.turn()) && this.botGame) return false;
 
         if (this.game.moves({ square: src.square, verbose: true }).length != 0) {
             this.drawPossibleMoves(src.square);

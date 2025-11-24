@@ -34,7 +34,8 @@
             </div>
         </div>
         <div class="right-sidebar">
-            <div class="right-sidebar-item" style="font-size: 1.25em;">{% block header %} Local Chess Game{% endblock %}</div>
+            <div class="right-sidebar-item" style="font-size: 1.25em;">{% block header %} Local Chess Game{% endblock %}
+            </div>
             {% block right_sidebar %}{% endblock %}
         </div>
     </div>
@@ -42,12 +43,22 @@
     {% block content %}{% endblock %}
 
     {% include "frontend/components/sidebar.html" %}
+    {%if user.is_authenticated%}
     <script>
         const DJANGO_INFO = {
             username: "{{ user.username|escapejs }}"
         };
     </script>
-    <script>window.exports = window.exports || {}; </script>
+    {%else%}
+    <script>
+        const DJANGO_INFO = {
+            username: "You"
+        };
+    </script>
+    {%endif%}
+    <script>
+        window.exports = window.exports || {};
+    </script>
     <script src="https://unpkg.com/chess.js@1.4.0/dist/cjs/chess.js"></script>
     <script src="https://unpkg.com/@chrisoakman/chessboard2@0.5.0/dist/chessboard2.min.js"></script>
     <script src="{% static 'js/basicFunctions.js' %}"></script>

@@ -6,7 +6,7 @@
     height: 100vh;
     background-color: var(--light);
     color: var(--dark-most);
-    box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+    box-shadow: 2px 0 10px var(--shadow);
     transition: left 0.3s ease;
     z-index: 1000;
     font-size: 1rem !important;
@@ -90,11 +90,11 @@ body.dark-theme .option-group label {
     font-size: 18px;
     font-family: inherit;
     cursor: pointer;
-    background: hsl(27, 36%, 55%);
+    background: var(--brown-light);
     color: white;
     border: none;
     border-radius: 8px;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+    box-shadow: 0 2px 10px var(--shadow-dark);
     z-index: 100;
     transition: all 0.3s ease;
 }

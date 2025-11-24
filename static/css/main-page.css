@@ -6,12 +6,12 @@
     height: 80px;
     background: var(--light);
     display: flex;
-    justify-content: space-between;
+    justify-content: space-evenly;
     align-items: center;
     padding: 0;
     box-sizing: border-box;
     z-index: 1000;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 2px 10px var(--shadow);
 }
 
 body.dark-theme .topbar {
@@ -19,7 +19,6 @@ body.dark-theme .topbar {
 }
 
 .topbar-item {
-    flex: 1;
     text-align: center;
     margin: 0;
     padding: 3px;
@@ -27,7 +26,7 @@ body.dark-theme .topbar {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    /* height: 100%; */
+    width: fit-content;
 }
 
 .container {
@@ -43,6 +42,13 @@ body.dark-theme .topbar {
     box-sizing: border-box;
 }
 
+.container > *:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: calc(50% - 60px);
+}
+
+
 .container-item {
     display: flex;
     justify-content: center;
@@ -50,7 +56,7 @@ body.dark-theme .topbar {
     background: var(--light-most);
     font-size: 2.5em;
     border-radius: 8px;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 2px 10px var(--shadow);
     padding: 20px;
 }
 
@@ -78,7 +84,7 @@ body.dark-theme .container-item {
     padding: 5px;
     border-radius: 8px;
     background-color: var(--light);
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+    box-shadow: 0 2px 10px var(--shadow-dark);
     display: inherit;
     box-sizing: content-box;
 }

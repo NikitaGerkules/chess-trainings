@@ -11,7 +11,7 @@
     padding: 20px;
     font-size: 1.5em;
     border-radius: 8px;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 2px 10px var(--shadow);
 }
 
 body{
@@ -62,7 +62,7 @@ footer {
     padding: 0 20px;
     box-sizing: border-box;
     z-index: 1000;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 2px 10px var(--shadow);
 }
 
 body.dark-theme .topbar {
@@ -84,7 +84,7 @@ body.dark-theme .topbar {
     border: solid;
     border-color: var(--brown);
     border-width: 3px;
-    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 2px 5px var(--shadow);
 }
 
 .form-input:focus {

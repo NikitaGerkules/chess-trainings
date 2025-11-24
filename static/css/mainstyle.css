@@ -10,10 +10,14 @@
   --dark-most: hsl(210, 2%, 16%);
   --grey: hsl(210, 1%, 52%);
   --grey-light: hsl(210, 1%, 75%);
+  --brown-light-accent: hsl(37, 66%, 75%);
   --brown-light: hsl(37, 66%, 83%);
   --brown: hsl(27, 36%, 55%);
-  --broown-dark: hsl(26, 36%, 36%);
+  --brown-dark: hsl(26, 36%, 36%);
+  --brown-dark-accent: hsl(26, 36%, 44%);
   --mainsize: clamp(470px, 75vh, 60vw);
+  --shadow: rgba(0, 0, 0, 0.1);
+  --shadow-dark: rgba(0, 0, 0, 0.2);
 }
 
 body {
@@ -34,12 +38,12 @@ body.dark-theme {
 }
 
 footer {
-  font-size: 0.7em; 
+  font-size: 0.7em;
   color: var(--grey);
 }
 
 .toggle {
-  display: inline-flex;
+  display: block;
   align-items: center;
   gap: 10px;
 }
@@ -48,7 +52,7 @@ footer {
   width: 40px;
   height: 20px;
   appearance: none;
-  background: hsl(0, 0%, 80%);
+  background: var(--grey-light);
   border-radius: 20px;
   position: relative;
   cursor: pointer;
@@ -68,7 +72,7 @@ footer {
 }
 
 .toggle input[type="checkbox"]:checked {
-  background: hsl(26, 36%, 36%);
+  background: var(--brown-dark);
 }
 
 .toggle input[type="checkbox"]:checked::before {
@@ -80,23 +84,32 @@ footer {
   font: inherit;
   border: none;
   border-radius: 8px;
-  background-color: hsl(37, 66%, 83%);
+  background-color: var(--brown-light);
   color: var(--dark-most);
   cursor: pointer;
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 2px 5px var(--shadow);
   padding: 8px;
 }
 
+.button:hover {
+  background-color: var(--brown-light-accent);
+  box-shadow: 0 2px 6px var(--shadow-dark);
+}
+
 body.dark-theme .button {
-  background-color: hsl(26, 36%, 36%);
+  background-color: var(--brown-dark);
   color: var(--light);
 }
 
-.pointer{
+body.dark-theme .button:hover {
+  background-color: var(--brown-dark-accent);
+  box-shadow: 0 2px 6px var(--shadow-dark);
+}
+
+.pointer {
   cursor: auto;
 }
 
-.pointer:hover{
+.pointer:hover {
   cursor: pointer;
 }
-
