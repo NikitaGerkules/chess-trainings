@@ -1,6 +1,6 @@
 from django.shortcuts import render, redirect
 from django.contrib.auth.models import User
-from django.contrib.auth import login, authenticate
+from django.contrib.auth import login, authenticate, logout
 from django.contrib import messages
 
 # Create your views here.
@@ -61,3 +61,11 @@ def login_view(request):
             
 
     return render(request, 'frontend/pages/auth_pages/login-page.html')
+
+def logout_view(request):
+    this_page = request.META.get('HTTP_REFERER', 'index')  # Back to 'index' if no reference
+    
+    logout(request)
+    
+    return redirect(this_page)
+        

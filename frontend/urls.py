@@ -10,4 +10,5 @@ urlpatterns = [
     path('bot-game-page/', views.bot_game, name='bot_game'),
     path('register-page/', views.register_view, name='register'),
     path('login-page/', views.login_view, name='login'),
+    path('logout/', views.logout_view, name='logout'),
 ]

@@ -23,6 +23,11 @@ body.dark-theme .topbar {
     text-align: center;
     margin: 0;
     padding: 3px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    /* height: 100%; */
 }
 
 .container {
@@ -55,6 +60,39 @@ body.dark-theme .topbar {
 
 body.dark-theme .container-item {
     background-color: var(--dark-least);
+}
+
+.topbar-list {
+    justify-self: center;
+    align-self: center;
+}
+
+.list-item-wrapper {
+    padding-top: 140px;
+    position: absolute;
+    display: none;
+    box-sizing: content-box;
+}
+
+.list-item {
+    padding: 5px;
+    border-radius: 8px;
+    background-color: var(--light);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    display: inherit;
+    box-sizing: content-box;
+}
+
+.list-trigger {
+    position: relative;
+}
+
+.list-trigger:hover+.list-item-wrapper {
+    display: block;
+}
+
+.list-item-wrapper:hover {
+    display: block;
 }
 
 @media (max-width: 768px) {

@@ -1,44 +1,40 @@
-{% extends "frontend/components/base.html" %}
+{% extends 'frontend/components/base.html' %}
 {% load static %}
 
-{% block title %}Chess Crown{% endblock %}
+{% block title %}
+  Chess Crown
+{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/main-page.css' %}" />
+  <link rel="stylesheet" href="{% static 'css/main-page.css' %}" />
 {% endblock %}
 
-{%  block content %}
-<div class="topbar">
-	<div class="topbar-item">
-		<span class="toggle">
-			<input type="checkbox" id="darkMode" />
-			<span class="toggle-label">Dark Theme</span>
-		</span>
-	</div>
-	<span class="topbar-item" style="font-size: 2em; font-weight: 800">CHESS CROWN</span>
-	{% if user.is_authenticated%}
-	<span class="topbar-item" id="username">{{user.username}}👤</span>
-	{%else%}
-	<span class="topbar-item" onclick="window.location.href = '{% url 'login'%}'">Log In</span>
-	{% endif %}
-</div>
-<div class="container">
-	<div class="container-item" onclick="window.location.href = '{% url 'local_game' %}'">Play Local</div>
-	<div class="container-item">Puzzles</div>
-	<div class="container-item" onclick="window.location.href = '{% url 'bot_game' %}'">Play vs Bot</div>
-	<div class="container-item">Game History</div>
-</div>
-{% endblock %}
-
-{%block extra_js %}
-<script>
-	document.getElementById('darkMode').addEventListener('change', function () {
-		toggleDarkTheme(this.checked)
-	})
-</script>
-<script>
-	function showLogout(){
-		let username = document.getElementById('username');
-	}
-</script>
+{% block content %}
+  <div class="topbar">
+    <div class="topbar-item">
+      <span class="toggle">
+        <input type="checkbox" id="darkMode" />
+        <span class="toggle-label">Dark Theme</span>
+      </span>
+    </div>
+    <span class="topbar-item" style="font-size: 2em; font-weight: 800">CHESS CROWN</span>
+    {% if user.is_authenticated %}
+      <div class="topbar-item">
+        <span class="pointer topbar-list list-trigger" style="z-index: 1000000;" id="username">{{ user.username }}👤</span>
+        <div class="list-item-wrapper">
+          <div class="list-item">
+            <button class="button" style="z-index: 10000;"onclick="window.location.href = '{% url 'logout'%}'">Log Out</button>
+          </div>
+        </div>
+      </div>
+    {% else %}
+      <span class="topbar-item pointer" onclick="window.location.href = '{% url 'login' %}'">Log In</span>
+    {% endif %}
+  </div>
+  <div class="container">
+    <div class="container-item" onclick="window.location.href = '{% url 'local_game' %}'">Play Local</div>
+    <div class="container-item">Puzzles</div>
+    <div class="container-item" onclick="window.location.href = '{% url 'bot_game' %}'">Play vs Bot</div>
+    <div class="container-item">Game History</div>
+  </div>
 {% endblock %}
