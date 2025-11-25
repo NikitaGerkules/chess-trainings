@@ -72,6 +72,7 @@ Chess Crown
 	botGame.addEventListener("mouseleave", () => {
 		botGame.style.backgroundColor = "";
 		botGame.style.cursor = "";
+		botGame.onclick = showColorButtons;
 		document.getElementById("mainText").style.display = "flex";
 		document.getElementById("colorButtons").style.display = "none";
 		document.getElementById("botLvl").style.display = "none";
@@ -82,6 +83,7 @@ Chess Crown
 		document.getElementById("botGame").style.cursor = "auto";
 		document.getElementById("mainText").style.display = "none";
 		document.getElementById("colorButtons").style.display = "flex";
+		botGame.onclick = null;
 	}
 
 	function showLvlButtons(pickedColor){

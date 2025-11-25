@@ -55,7 +55,7 @@ class ChessGame {
                 }
             };
 
-            this.stockfish.postMessage("uci");
+            this.stockfish.postMessage("uci");//to check finally
 
             document.getElementById('game-status').style.display = 'none';
             const whiteName = document.getElementById('white_player_name');
@@ -69,6 +69,10 @@ class ChessGame {
                 blackName.innerText = DJANGO_INFO.username;
                 whiteName.innerText = 'Chess Bot';
                 document.getElementById('white_player_rating').innerText = `lvl. ${this.botLevel}`;
+            }
+
+            if(playerColor==='b'){
+                this.makeBotMove(this.game.fen());
             }
         }
 
