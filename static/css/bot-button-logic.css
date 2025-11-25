@@ -31,3 +31,11 @@
 .color-button:hover{
     background-color: var(--grey-dark);
 }
+
+body.dark-theme .color-button{
+    background-color: var(--grey);
+}
+
+body.dark-theme .color-button:hover{
+    background-color: var(--grey-light);
+}

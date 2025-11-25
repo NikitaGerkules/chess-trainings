@@ -45,8 +45,9 @@ Chess Crown
 			<div class="color-button" style="color: black" onclick="showLvlButtons('b')">Play as black</div>
 			<div class="color-button" style="color: white" onclick="showLvlButtons('w')">Play as white</div>
 		</div>
-
-		<div class="button-wrapper" id="botLvl" style="font-size: 0.5em">
+		
+		<div class="button-wrapper" id="botLvl" style="font-size: 0.7em">
+			<span style="width: 100%; text-align: center">Select Bot level:</span>
 			<div class="color-button" onclick="startBotGame(1)">lvl 1</div>
 			<div class="color-button" onclick="startBotGame(2)">lvl 2</div>
 			<div class="color-button" onclick="startBotGame(3)">lvl 3</div>
@@ -79,7 +80,6 @@ Chess Crown
 	});
 
 	function showColorButtons() {
-		document.getElementById("botGame").style.backgroundColor = "var(--light-most)";
 		document.getElementById("botGame").style.cursor = "auto";
 		document.getElementById("mainText").style.display = "none";
 		document.getElementById("colorButtons").style.display = "flex";
