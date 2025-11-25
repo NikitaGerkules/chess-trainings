@@ -81,6 +81,7 @@ class ChessGame {
 
     onDragStart(src) {
         // console.log('onDragStart - src:', src);
+        this.board.clearCircles();
 
         if (this.game.isGameOver()) return false; //no dragging after game ends
 

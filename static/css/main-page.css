@@ -31,9 +31,10 @@ body.dark-theme .topbar {
 
 .container {
     width: 100%;
-    height: calc(100vh - 110px);
-    min-height: 500px;
-    margin-top: 80px;
+    height: calc(100% - 110px);
+    min-height: 300px;
+    position: absolute;
+    top: 80px;
     display: grid;
     grid-template-columns: repeat(2, 1fr);
     grid-template-rows: repeat(2, 1fr);
@@ -115,7 +116,8 @@ body.dark-theme .list-item {
     .container {
         grid-template-columns: 1fr;
         grid-template-rows: auto;
-        height: calc(100vh - 110px);
+        height: calc(100% - 110px);
+        gap: 15px;
     }
 
     .container>*:last-child:nth-child(odd) {
@@ -123,5 +125,10 @@ body.dark-theme .list-item {
         grid-column: auto;
         width: auto;
         justify-self: auto;
+    }
+
+    .container-item{
+        padding: 10px;
+        font-size: 1.7em;
     }
 }

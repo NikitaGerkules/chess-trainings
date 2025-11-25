@@ -43,6 +43,8 @@ body.dark-theme {
 footer {
   font-size: 0.7em;
   color: var(--grey);
+  position: absolute;
+  top: calc(100% - 30px);
 }
 
 .toggle {
@@ -115,4 +117,10 @@ body.dark-theme .button:hover {
 
 .pointer:hover {
   cursor: pointer;
+}
+
+@media (max-width: 768px){
+  body{
+    min-height: 90vh;
+  }
 }

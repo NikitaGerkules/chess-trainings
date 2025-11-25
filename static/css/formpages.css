@@ -44,10 +44,6 @@ h3 {
     padding: 0;
 }
 
-footer {
-    position: absolute;
-    top: calc(100vh - 50px);
-}
 
 .topbar {
     position: fixed;
@@ -91,4 +87,11 @@ body.dark-theme .topbar {
     border-color: var(--brown-light);
     background-color: var(--light-most);
     outline: none;
+}
+
+@media (max-width: 768px){
+    .container{
+        min-width: 150px;
+        min-height: 300px;
+    }
 }

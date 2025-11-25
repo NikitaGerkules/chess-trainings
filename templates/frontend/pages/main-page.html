@@ -7,6 +7,7 @@ Chess Crown
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/main-page.css' %}" />
+<link rel="stylesheet" href="{% static 'css/bot-button-logic.css' %}" />
 {% endblock %}
 
 {% block content %}
@@ -37,9 +38,67 @@ Chess Crown
 <div class="container">
 	<div class="container-item" onclick="window.location.href = '{% url 'local_game' %}'">Play Local</div>
 	<div class="container-item">Puzzles</div>
-	<div class="container-item" onclick="window.location.href = '{% url 'bot_game' %}'">Play vs Bot</div>
-	{%if user.is_authenticated%}
+	<div class="container-item" id="botGame" onclick="showColorButtons()">
+		<div class="main-text" id="mainText">Play vs Bot</div>
+
+		<div class="button-wrapper" id="colorButtons">
+			<div class="color-button" style="color: black" onclick="showLvlButtons('b')">Play as black</div>
+			<div class="color-button" style="color: white" onclick="showLvlButtons('w')">Play as white</div>
+		</div>
+
+		<div class="button-wrapper" id="botLvl" style="font-size: 0.5em">
+			<div class="color-button" onclick="startBotGame(1)">lvl 1</div>
+			<div class="color-button" onclick="startBotGame(2)">lvl 2</div>
+			<div class="color-button" onclick="startBotGame(3)">lvl 3</div>
+			<div class="color-button" onclick="startBotGame(4)">lvl 4</div>
+			<div class="color-button" onclick="startBotGame(5)">lvl 5</div>
+			<div class="color-button" onclick="startBotGame(6)">lvl 6</div>
+		</div>
+	</div>
+	{% if user.is_authenticated %}
 	<div class="container-item">Game History</div>
 	{%endif%}
 </div>
 {% endblock %}
+
+{% block extra_js %}
+<script>
+	let color;
+	let botLvl;
+
+	let botGame = document.getElementById("botGame");
+
+
+	botGame.addEventListener("mouseleave", () => {
+		botGame.style.backgroundColor = "";
+		botGame.style.cursor = "";
+		document.getElementById("mainText").style.display = "flex";
+		document.getElementById("colorButtons").style.display = "none";
+		document.getElementById("botLvl").style.display = "none";
+	});
+
+	function showColorButtons() {
+		document.getElementById("botGame").style.backgroundColor = "var(--light-most)";
+		document.getElementById("botGame").style.cursor = "auto";
+		document.getElementById("mainText").style.display = "none";
+		document.getElementById("colorButtons").style.display = "flex";
+	}
+
+	function showLvlButtons(pickedColor){
+		event.stopPropagation(); 
+		color = pickedColor;
+		document.getElementById("colorButtons").style.display = "none";
+		document.getElementById("botLvl").style.display = "flex";
+	}
+
+	function startBotGame(botLevel){
+		botLvl = botLevel;
+		botGame.style.backgroundColor = "";
+		botGame.style.cursor = "";
+		document.getElementById("mainText").style.display = "flex";
+		document.getElementById("colorButtons").style.display = "none";
+		document.getElementById("botLvl").style.display = "none";
+		window.location.href = `{% url 'bot_game' %}?color=${color}&botLvl=${botLvl}`;
+	}
+</script>
+{% endblock  %}

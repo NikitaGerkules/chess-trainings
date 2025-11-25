@@ -1,0 +1,33 @@
+.main-item{
+    display: flex;
+}
+
+.main-text{
+    display: auto;
+}
+
+.button-wrapper{
+    display: none;
+    width: 100%;
+    justify-content: space-around;
+    gap: 5px;
+    flex-wrap: wrap;
+}
+
+.color-button{
+    font-size:inherit;
+    display: flex;
+    padding: 10px;
+    border-radius: 8px;
+    box-shadow: 0 5px 10px var(--shadow-dark);
+    background-color: var(--grey);
+    text-align: center;
+    text-justify: center;
+    height: fit-content;
+    cursor: pointer;
+    z-index: 2;
+}
+
+.color-button:hover{
+    background-color: var(--grey-dark);
+}
