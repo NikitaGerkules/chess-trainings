@@ -8,6 +8,7 @@ class ChessGame {
         this.botElo = BOT_ELO_FOR_LVL[botLevel - 1];
         this.botDepth = BOT_DEPTHS_FOR_LVL[botLevel - 1];
         this.draggingNow = false;
+        this.squareSelected = false;
 
         this.game = new Chess();
         this.board = Chessboard2('board', {
@@ -16,7 +17,8 @@ class ChessGame {
             onDragStart: (src) => this.onDragStart(src),
             onDrop: (src) => this.onDrop(src),
             onMouseenterSquare: (src) => this.onMouseenterSquare(src),
-            onMouseleaveSquare: (src) => this.onMouseleaveSquare(src)
+            onMouseleaveSquare: (src) => this.onMouseleaveSquare(src),
+            onMouseupSquare: (src) => this.onMouseupSquare(src)
         });
 
         if (botGame) {
@@ -24,7 +26,7 @@ class ChessGame {
 
             this.stockfish.onmessage = (event) => {
                 const message = event.data.split(' ');
-               // console.log(message);
+                // console.log(message);
 
                 if (message[0] === "uciok") {
                     this.stockfish.postMessage("setoption name UCI_LimitStrength value true");
@@ -33,10 +35,10 @@ class ChessGame {
                 }
 
                 if (message[0] === "readyok") { //just to ensure stokifsh was loaded properly
-                    console.log(message[0]); 
+                    console.log(message[0]);
                 }
 
-                
+
 
                 if (message[0] === 'bestmove') { //makes best move after this call
                     // console.log("log:", event.data);
@@ -71,7 +73,7 @@ class ChessGame {
                 document.getElementById('white_player_rating').innerText = `lvl. ${this.botLevel}`;
             }
 
-            if(playerColor==='b'){
+            if (playerColor === 'b') {
                 this.makeBotMove(this.game.fen());
             }
         }
@@ -107,15 +109,18 @@ class ChessGame {
 
         this.draggingNow = false;
 
+        let result = this.makeUserMove(src.source, src.target, src.piece); //'snapback' or true
+
         this.board.clearCircles();
-
-        let result = this.makeUserMove(src); //'snapback' or true
-
         this.changeGameStatus(src.piece[0]);
 
-        if (src.source === src.target) this.drawPossibleMoves(src.source);
+        if (src.source === src.target) {
+            this.squareSelected = src.source;
+        }
 
         if (result != 'snapback' && this.botGame && !(this.game.isCheckmate())) this.makeBotMove(this.game.fen());
+
+        this.drawRequiredMoves(this.squareSelected);
 
         return result;
     }
@@ -172,8 +177,8 @@ class ChessGame {
         });
     }
 
-    drawChecks() {
-        if (this.game.isCheck()) {
+    drawRequiredMoves() {
+        if (this.game.isCheck()) { //draws checks
             if (this.game.turn() === "w") {
                 const position = this.game.findPiece({ type: "k", color: 'w' });
                 this.board.addCircle({
@@ -192,6 +197,18 @@ class ChessGame {
                     size: 'large'
                 })
             }
+        }
+
+        if (this.squareSelected) { //false or selected square
+            this.board.addCircle({
+                color: 'green',
+                square: this.squareSelected,
+                opacity: 0.2,
+                size: 'large'
+            });
+            this.drawPossibleMoves(this.squareSelected);
+            console.log("drawn req")
+
         }
     }
 
@@ -214,10 +231,10 @@ class ChessGame {
         else return false;
     }
 
-    async promotionDialog(src) {
+    async promotionDialog(fromSquare, targetSquare, piece) {
         this.board.clearCircles();
         let overlay;
-        const pieceColor = src.piece[0];
+        const pieceColor = piece[0];
         if (pieceColor === 'w') {
             overlay = this.createColumnOverlay("black", "white", '<span class="piece-symbol" data-value="q">♛</span> <span class="piece-symbol" data-value="r">♜</span> <span class="piece-symbol" data-value="b">♝</span> <span class="piece-symbol" data-value="n">♞</span>');
         } else {
@@ -229,29 +246,29 @@ class ChessGame {
 
         const pieces = document.querySelectorAll('.piece-symbol');
 
-        pieces.forEach(piece => {
-            piece.addEventListener('click', () => {
-                let result = piece.getAttribute('data-value');
+        pieces.forEach(_piece => {
+            _piece.addEventListener('click', () => {
+                let result = _piece.getAttribute('data-value');
                 //everything back
                 document.getElementById("board").style.pointerEvents = "auto";
                 overlay.parentNode.removeChild(overlay);
 
-                this.tryMakeMove(src.source, src.target, result);
-                this.changeGameStatus(src.piece[0]);
+                this.tryMakeMove(fromSquare, targetSquare, result);
+                this.changeGameStatus(piece[0]);
 
                 if (this.botGame) this.makeBotMove(this.game.fen());
             });
         });
     }
 
-    makeUserMove(src) {
-        const result = this.tryMakeMove(src.source, src.target);
+    makeUserMove(fromSquare, targetSquare, piece) {
+        const result = this.tryMakeMove(fromSquare, targetSquare);
         if (!result) return 'snapback';
-        if (result && this.isPromotion(src.piece, src.target[1], src.source[1])) {
+        if (result && this.isPromotion(piece, targetSquare[1], fromSquare[1])) {
             this.game.undo();
             this.board.position(this.game.fen());
             // console.log(game.fen());
-            this.promotionDialog(src);
+            this.promotionDialog(fromSquare, targetSquare, piece);
             // console.log("promotion dialog triggered");
             return 'snapback';
         }
@@ -268,11 +285,12 @@ class ChessGame {
         }
         catch (error) {
             // console.log("illegal:", source, target, promotionPiece);
-            this.drawChecks(); //draws already existing
+            this.drawRequiredMoves(); //draws already existing
             return false;
         }
         this.board.position(this.game.fen());
-        this.drawChecks(); //draws appeared after this move
+        this.pieceSelected = false; //stop selected if move made
+        this.drawRequiredMoves(); //draws appeared after this move
 
         return true;
     }
@@ -299,6 +317,7 @@ class ChessGame {
 
     onMouseenterSquare(src) {
         if (this.draggingNow) return false;
+        if (this.squareSelected) return false;
 
         if ((this.playerColor != this.game.turn()) && this.botGame) return false;
 
@@ -308,18 +327,39 @@ class ChessGame {
                 document.getElementById('board').style.cursor = 'pointer';
             }
         }
-        this.drawChecks();
+        this.drawRequiredMoves();
     }
 
     onMouseleaveSquare(src) {
         if (this.draggingNow) return false;
+        if (this.squareSelected) return false;
 
         this.board.clearCircles();
         document.getElementById('board').style.cursor = 'default';
-        this.drawChecks();
+        this.drawRequiredMoves();
     }
 
+    onMouseupSquare(src) {
+        if (this.squareSelected) {
+
+            const legalMoves = this.game.moves({ square: this.squareSelected, verbose: true });
+
+            let piece = this.game.get(this.squareSelected).type + this.game.get(this.squareSelected).color;
+
+            legalMoves.forEach(move => {
+                if (move.to === src.square) {
+                    this.makeUserMove(this.squareSelected, src.square, piece);
+                }
+            });
+
+            this.squareSelected = false; //if clicked reset anyway
+            this.board.clearCircles();
+            this.drawRequiredMoves();
+        }
+    }
 }
+
+
 
 const BOT_DEPTHS_FOR_LVL = [1, 3, 7, 9, 12, 17]
 
