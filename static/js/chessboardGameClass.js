@@ -80,22 +80,44 @@ class ChessGame {
 
         if (this.playerColor === 'b') {
             this.flipOrientation();
-            this.changeGameStatus('w');
+            this.changeGameStatus();
         }
-        else this.changeGameStatus('b');
+        else this.changeGameStatus();
+
+
+        document.getElementById('board').addEventListener('touchend', (e) => {
+            console.log('event started');
+            e.preventDefault();
+            const touch = e.changedTouches[0];
+
+            const mouseUpEvent = new MouseEvent('mouseup', {
+                bubbles: true,
+                cancelable: true,
+                view: window,
+                clientX: touch.clientX,
+                clientY: touch.clientY,
+                screenX: touch.screenX,
+                screenY: touch.screenY
+            });
+
+            touch.target.dispatchEvent(mouseUpEvent);
+            console.log('event fired');
+        }, {passive: false});
     }
 
     onDragStart(src) {
         // console.log('onDragStart - src:', src);
+        console.log("drag started");
+
         this.board.clearCircles();
 
-        if (this.game.isGameOver()) return false; //no dragging after game ends
+        if (this.game.isGameOver()) return 'snapback'; //no dragging after game ends
 
         if (this.botGame && this.game.turn() != this.playerColor) { //doesn't allow player to drag piecies while bot is thinking
-            return false;
+            return 'snapback';
         }
 
-        if (this.game.turn() != src.piece[0]) return false; //doesn't allow wrong player to move;
+        if (this.game.turn() != src.piece[0]) return 'snapback'; //doesn't allow wrong player to move;
 
         this.draggingNow = true;
 
@@ -117,6 +139,7 @@ class ChessGame {
         if (src.source === src.target) {
             this.squareSelected = src.source;
         }
+        console.log('drop');
 
         if (result != 'snapback' && this.botGame && !(this.game.isCheckmate())) this.makeBotMove(this.game.fen());
 
@@ -125,14 +148,14 @@ class ChessGame {
         return result;
     }
 
-    changeGameStatus(lastTurnColor = 'b') {
+    changeGameStatus() {
         const statusElem = document.getElementById("game-status");
 
         if (this.game.isGameOver()) {
             statusElem.textContent = "Game Over";
             statusElem.style.background = "#ff404058";
             if (this.game.isCheckmate()) {
-                if (lastTurnColor === 'w') this.createColumnOverlay("#fffffff0", "black", "White won!");
+                if (this.game.turn() === 'b') this.createColumnOverlay("#fffffff0", "black", "White won!");
                 else this.createColumnOverlay("#000000f0", "white", "Black won!")
             }
             else this.createColumnOverlay("#ddddddf0", "black", "Draw.");
@@ -152,7 +175,6 @@ class ChessGame {
 
     makeBotMove(fen) {
         this.stockfish.postMessage(`position fen ${fen}`);
-        // stockfish.postMessage(bestmoveMesssage);
         this.stockfish.postMessage(`go depth ${this.botDepth}`);
     }
 
@@ -207,14 +229,12 @@ class ChessGame {
                 size: 'large'
             });
             this.drawPossibleMoves(this.squareSelected);
-            console.log("drawn req")
-
         }
     }
 
     createColumnOverlay(backgroundColor, textColor, text) {  //overlay over the board
         const mainWrapper = document.querySelector('.main-wrapper');
-        const secondColumn = mainWrapper.children[1]; // 2nd grid column (one with chessboard)
+        const secondColumn = mainWrapper.children[1]; // 2nd grid column (the one with chessboard)
 
         let overlay = document.createElement('div');
         overlay.className = "board-overlay";
@@ -330,7 +350,7 @@ class ChessGame {
         this.drawRequiredMoves();
     }
 
-    onMouseleaveSquare(src) {
+    onMouseleaveSquare() {
         if (this.draggingNow) return false;
         if (this.squareSelected) return false;
 
@@ -340,6 +360,7 @@ class ChessGame {
     }
 
     onMouseupSquare(src) {
+        console.log('triggered');
         if (this.squareSelected) {
 
             const legalMoves = this.game.moves({ square: this.squareSelected, verbose: true });
@@ -355,10 +376,10 @@ class ChessGame {
             this.squareSelected = false; //if clicked reset anyway
             this.board.clearCircles();
             this.drawRequiredMoves();
+            this.changeGameStatus();
         }
     }
 }
-
 
 
 const BOT_DEPTHS_FOR_LVL = [1, 3, 7, 9, 12, 17]
