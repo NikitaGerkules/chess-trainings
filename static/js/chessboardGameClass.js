@@ -85,8 +85,8 @@ class ChessGame {
         else this.changeGameStatus();
 
 
-        document.getElementById('board').addEventListener('touchend', (e) => {
-            console.log('event started');
+        document.getElementById('board').addEventListener('touchend', (e) => { //for mouseup to work on mobile, chessboard library problem
+           // console.log('event started');
             e.preventDefault();
             const touch = e.changedTouches[0];
 
@@ -101,23 +101,38 @@ class ChessGame {
             });
 
             touch.target.dispatchEvent(mouseUpEvent);
-            console.log('event fired');
-        }, {passive: false});
+            // console.log('event fired');
+        }, { passive: false });
     }
 
     onDragStart(src) {
-        // console.log('onDragStart - src:', src);
-        console.log("drag started");
+        //console.log('onDragStart - src:', src);
 
         this.board.clearCircles();
 
-        if (this.game.isGameOver()) return 'snapback'; //no dragging after game ends
-
-        if (this.botGame && this.game.turn() != this.playerColor) { //doesn't allow player to drag piecies while bot is thinking
-            return 'snapback';
+        if (src.square === this.squareSelected) { //chessbord library problem, just need this to work on mobile
+            this.onDrop({ target: src.square, source: src.square, piece: src.piece });
+            return false;
         }
 
-        if (this.game.turn() != src.piece[0]) return 'snapback'; //doesn't allow wrong player to move;
+        if (this.squareSelected) { //another chessboard library problem, manual fix
+            const legalMoves = this.game.moves({ square: this.squareSelected, verbose: true });
+            for (const move of legalMoves) {
+                if (move.to === src.square) {
+                    this.board.clearCircles();
+                    this.onMouseupSquare({ square: src.square });
+                    return false;
+                }
+            }
+        }
+
+        if (this.game.isGameOver()) return false; //no dragging after game ends
+
+        if (this.botGame && this.game.turn() != this.playerColor) { //doesn't allow player to drag piecies while bot is thinking
+            return false;
+        }
+
+        if (this.game.turn() != src.piece[0]) return false; //doesn't allow wrong player to move;
 
         this.draggingNow = true;
 
@@ -127,7 +142,7 @@ class ChessGame {
     }
 
     onDrop(src) {
-        // console.log('onDrop - src:', src);
+        //console.log('onDrop - src:', src);
 
         this.draggingNow = false;
 
@@ -139,11 +154,10 @@ class ChessGame {
         if (src.source === src.target) {
             this.squareSelected = src.source;
         }
-        console.log('drop');
 
         if (result != 'snapback' && this.botGame && !(this.game.isCheckmate())) this.makeBotMove(this.game.fen());
 
-        this.drawRequiredMoves(this.squareSelected);
+        this.drawRequiredMoves();
 
         return result;
     }
@@ -360,7 +374,7 @@ class ChessGame {
     }
 
     onMouseupSquare(src) {
-        console.log('triggered');
+        //console.log('triggered');
         if (this.squareSelected) {
 
             const legalMoves = this.game.moves({ square: this.squareSelected, verbose: true });
@@ -375,9 +389,9 @@ class ChessGame {
 
             this.squareSelected = false; //if clicked reset anyway
             this.board.clearCircles();
-            this.drawRequiredMoves();
             this.changeGameStatus();
         }
+        this.drawRequiredMoves();
     }
 }
 
