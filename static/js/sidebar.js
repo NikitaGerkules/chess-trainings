@@ -11,11 +11,6 @@ class Sidebar {
         this.closeBtn.addEventListener('click', () => this.close());
         this.overlay.addEventListener('click', () => this.close());
 
-        document.getElementById('darkMode').addEventListener('change', function () {
-            toggleDarkTheme(this.checked);
-        }
-        );
-
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') this.close();
         });
