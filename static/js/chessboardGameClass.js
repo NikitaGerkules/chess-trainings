@@ -52,7 +52,7 @@ class ChessGame {
 
                     this.tryMakeMove(fromSquare, targetSquare, promotionPiece); //always valid therefore always success
                     this.board.clearCircles();
-                    this.drawChecks();
+                    this.drawRequiredMoves();
                     this.changeGameStatus(this.botColor);
                 }
             };
@@ -154,8 +154,6 @@ class ChessGame {
         else if (src.source != this.squareSelected) {
             this.squareSelected = false;
         }
-
-        if (result != 'snapback' && this.botGame && !(this.game.isCheckmate())) this.makeBotMove(this.game.fen());
 
         this.drawRequiredMoves();
 
@@ -294,7 +292,7 @@ class ChessGame {
                 this.tryMakeMove(fromSquare, targetSquare, result);
                 this.changeGameStatus(piece[0]);
 
-                if (this.botGame) this.makeBotMove(this.game.fen());
+                if (this.botGame && !this.game.isCheckmate()) this.makeBotMove(this.game.fen());
             });
         });
     }
@@ -310,6 +308,7 @@ class ChessGame {
             console.log("promotion dialog triggered");
             return 'snapback';
         }
+        if (this.botGame && !(this.game.isCheckmate())) this.makeBotMove(this.game.fen())
         return true;
     }
 
@@ -387,7 +386,7 @@ class ChessGame {
 
             for (const move of legalMoves) {
                 if (move.to === src.square) {
-                    this.makeUserMove(this.squareSelected, src.square, piece);
+                    let result = this.makeUserMove(this.squareSelected, src.square, piece);
                     break; // Stops after first match(all promotions are 4 different moves)
                 }
             }
