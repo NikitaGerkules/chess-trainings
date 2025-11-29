@@ -86,13 +86,13 @@ class ChessGame {
 
 
         document.getElementById('board').addEventListener('touchend', (e) => { //for mouseup to work on mobile, chessboard library problem
-           // console.log('event started');
+            console.log('ended');
             e.preventDefault();
             const touch = e.changedTouches[0];
 
-            const mouseUpEvent = new MouseEvent('mouseup', {
+            const pointerUpEvent = new PointerEvent('pointerup', {
                 bubbles: true,
-                cancelable: true,
+                cancelable: false,
                 view: window,
                 clientX: touch.clientX,
                 clientY: touch.clientY,
@@ -100,22 +100,61 @@ class ChessGame {
                 screenY: touch.screenY
             });
 
-            touch.target.dispatchEvent(mouseUpEvent);
+            document.dispatchEvent(pointerUpEvent);
+            // console.log('event fired');
+        }, { passive: false, capture: true });
+        document.getElementById('board').addEventListener('touchstart', (e) => { //for mouseup to work on mobile, chessboard library problem
+            console.log('started');
+            e.preventDefault();
+            const touch = e.changedTouches[0];
+
+            const pointerDownEvent = new PointerEvent('pointerdown', {
+                bubbles: true,
+                cancelable: false,
+                view: window,
+                clientX: touch.clientX,
+                clientY: touch.clientY,
+                screenX: touch.screenX,
+                screenY: touch.screenY
+            });
+
+            document.dispatchEvent(pointerDownEvent);
+            // console.log('event fired');
+        }, { passive: false, capture: true });
+        document.getElementById('board').addEventListener('touchmove', (e) => { //for mouseup to work on mobile, chessboard library problem
+            console.log('move');
+            e.preventDefault();
+            const touch = e.changedTouches[0];
+
+            const pointerMoveEvent = new PointerEvent('pointermove', {
+                bubbles: true,
+                cancelable: false,
+                view: window,
+                clientX: touch.clientX,
+                clientY: touch.clientY,
+                screenX: touch.screenX,
+                screenY: touch.screenY
+            });
+
+            document.dispatchEvent(pointerMoveEvent);
             // console.log('event fired');
         }, { passive: false });
     }
 
     onDragStart(src) {
-        //console.log('onDragStart - src:', src);
+        console.log('onDragStart - src:', src);
 
         this.board.clearCircles();
 
         if (src.square === this.squareSelected) { //chessbord library problem, just need this to work on mobile
-            this.onDrop({ target: src.square, source: src.square, piece: src.piece });
+            this.squareSelected = false;
+            this.onDrop({ target: null, source: src.square, piece: src.piece });
+            console.log(1);
             return false;
         }
 
         if (this.squareSelected) { //another chessboard library problem, manual fix
+            console.log(2);
             const legalMoves = this.game.moves({ square: this.squareSelected, verbose: true });
             for (const move of legalMoves) {
                 if (move.to === src.square) {
@@ -126,6 +165,14 @@ class ChessGame {
             }
         }
 
+        // if (this.game.inCheck() && src.piece[1] === 'K') {
+        //     this.board.clearCircles();
+        //     const event = new PointerEvent('pointerdown');
+        //     console.log(event);
+        //     document.dispatchEvent(event);
+        //     return false;
+        // }
+
         if (this.game.isGameOver()) return false; //no dragging after game ends
 
         if (this.botGame && this.game.turn() != this.playerColor) { //doesn't allow player to drag piecies while bot is thinking
@@ -135,14 +182,14 @@ class ChessGame {
         if (this.game.turn() != src.piece[0]) return false; //doesn't allow wrong player to move;
 
         this.draggingNow = true;
-
+        console.log(3);
         this.drawPossibleMoves(src.square);
 
-        return true;
+        //return true;
     }
 
     onDrop(src) {
-        //console.log('onDrop - src:', src);
+        console.log('onDrop - src:', src);
 
         this.draggingNow = false;
 
@@ -215,9 +262,10 @@ class ChessGame {
 
     drawRequiredMoves() {
         if (this.game.isCheck()) { //draws checks
+            let circle;
             if (this.game.turn() === "w") {
                 const position = this.game.findPiece({ type: "k", color: 'w' });
-                this.board.addCircle({
+                circle = this.board.addCircle({
                     color: 'red',
                     square: position[0],
                     opacity: 0.2,
@@ -226,13 +274,14 @@ class ChessGame {
             }
             else {
                 const position = this.game.findPiece({ type: 'k', color: 'b' });
-                this.board.addCircle({
+                circle = this.board.addCircle({
                     color: 'red',
                     square: position[0],
                     opacity: 0.2,
                     size: 'large'
-                })
+                });
             }
+            document.getElementById(`${circle}`).style.pointerEvents = 'none';
         }
 
         if (this.squareSelected) { //false or selected square
@@ -261,7 +310,7 @@ class ChessGame {
     }
 
     isPromotion(piece, targetRank, sourceRank) {
-        if ((piece === "wP" && targetRank === '8' && sourceRank === "7") || (piece === "bP" && targetRank === "1" && sourceRank === '2')) return true;
+        if ((piece.toLowerCase() === "wp" && targetRank === '8' && sourceRank === "7") || (piece.toLowerCase === "bp" && targetRank === "1" && sourceRank === '2')) return true;
         else return false;
     }
 
@@ -383,6 +432,7 @@ class ChessGame {
 
             legalMoves.forEach(move => {
                 if (move.to === src.square) {
+                    console.log(this.squareSelected, src.square, piece);
                     this.makeUserMove(this.squareSelected, src.square, piece);
                 }
             });
@@ -395,6 +445,8 @@ class ChessGame {
     }
 }
 
+// document.addEventListener('pointerup', (e) => { console.log('POINTERUP'); e.preventDefault(); }, { passive: false });
+// document.addEventListener('pointerdown', (e) => { console.log("POINTERDOWN"); e.preventDefault(); }, { passive: false });
 
 const BOT_DEPTHS_FOR_LVL = [1, 3, 7, 9, 12, 17]
 
