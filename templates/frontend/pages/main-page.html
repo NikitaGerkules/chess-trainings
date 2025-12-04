@@ -11,33 +11,9 @@ Chess Crown
 {% endblock %}
 
 {% block content %}
-<div class="topbar">
-	<div class="topbar-item">
-		<label class="toggle">
-			<input type="checkbox" id="darkMode">
-			<span class="toggle-label">Dark Theme</span>
-		</label>
-	</div>
-	<span class="topbar-item" style="font-size: 2em; font-weight: 800">CHESS CROWN</span>
-	{% if user.is_authenticated %}
-	<div class="topbar-item">
-		<span class="pointer topbar-list list-trigger" style="z-index: 101;" id="username">{{ user.username }}👤</span>
-		<div class="list-item-wrapper">
-			<div class="list-item">
-				<button class="button" style="z-index: 100;" onclick="window.location.href = '{% url 'logout'%}'">Log
-					Out</button>
-			</div>
-		</div>
-	</div>
-	{% else %}
-	<div class="topbar-item">
-		<span class="pointer" onclick="window.location.href = '{% url 'login' %}'">Log In</span>
-	</div>
-	{% endif %}
-</div>
 <div class="container">
 	<div class="container-item" onclick="window.location.href = '{% url 'local_game' %}'">Play Local</div>
-	<div class="container-item">Puzzles</div>
+	<div class="container-item"  onclick="window.location.href = '{% url 'puzzles_page' %}'">Puzzles</div>
 	<div class="container-item" id="botGame" onclick="showColorButtons()">
 		<div class="main-text" id="mainText">Play vs Bot</div>
 

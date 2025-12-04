@@ -1,43 +1,37 @@
-{% extends "frontend/components/base.html" %}
+{% extends 'frontend/components/base.html' %}
 {% load static %}
 
-{% block title %}Sign In{% endblock %}
-
-{% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/formpages.css' %}" />
+{% block title %}
+  Sign In
 {% endblock %}
 
-{%  block content %}
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'css/formpages.css' %}" />
+{% endblock %}
 
-<div class="topbar">
-    <div class="topbar-item">
-        <span class="toggle">
-            <input type="checkbox" id="darkMode" />
-            <span class="toggle-label">Dark Theme</span>
-        </span>
-    </div>
-    <span class="topbar-item, pointer" style="font-size: 2em; font-weight: 800" onclick="window.location.href = '{% url 'index'%}'">CHESS CROWN</span>
-    <span class="topbar-item"></span>
-</div>
+{% block content %}
+  {% block topbar %}
+    {% with third_item_content=' ' %}
+      {% include 'frontend/components/topbar.html' %}
+    {% endwith %}
+  {% endblock %}
 
-<div class="container">
+  <div class="container">
     <h3>Sign In</h3>
 
     <form method="POST">
-        {% csrf_token %}
-        <label>Username:</label>
-        <input class="form-input" type="text" name="username" required>
+      {% csrf_token %}
+      <label>Username:</label>
+      <input class="form-input" type="text" name="username" required />
 
-        <label>Password:</label>
-        <input class="form-input" type="password" name="password" required>
+      <label>Password:</label>
+      <input class="form-input" type="password" name="password" required />
 
-        <button class="button" type="submit">Sign In</button>
-
+      <button class="button" type="submit">Sign In</button>
     </form>
 
     {% for message in messages %}
-    <div class="error">{{ message }}</div>
+      <div class="error">{{ message }}</div>
     {% endfor %}
-</div>
-
+  </div>
 {% endblock %}

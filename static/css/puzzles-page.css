@@ -1,0 +1,17 @@
+.container {
+    width: 100%;
+    min-height: calc(100% - 110px);
+    position: absolute;
+    top: 80px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 30px;
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+.container-item {
+    min-height: 25%;
+    min-width: 25%;
+    display: flex;
+}

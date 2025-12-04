@@ -17,6 +17,9 @@ def sidebar_component(request):
 def bot_game(request):
     return render(request, 'frontend/pages/bot-game-page.html')
 
+def puzzles_page(request):
+    return render(request, 'frontend/pages/puzzles-page.html')
+
 def register_view(request):
     if request.method == 'POST':
         username = request.POST['username']

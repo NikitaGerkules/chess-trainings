@@ -1,0 +1,25 @@
+{% extends 'frontend/components/base.html' %}
+{% load static %}
+
+{% block title %}
+  Chess Crown
+{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'css/puzzles-page.css' %}" />
+{% endblock %}
+
+{% block content %}
+  <div class="container">
+    <div class="container-item">Puzzle 1</div>
+    <div class="container-item">Puzzle 2</div>
+    <div class="container-item">Puzzle 3</div>
+    <div class="container-item">Puzzle 4</div>
+    <div class="container-item">Puzzle 5</div>
+    <div class="container-item">Puzzle 6</div>
+    <div class="container-item">Puzzle 7</div>
+    <div class="container-item">Puzzle 8</div>
+    <div class="container-item">Puzzle 9</div>
+    <div class="container-item">Puzzle 10</div>
+  </div>
+{% endblock %}
