@@ -1,20 +1,42 @@
 from django.db import models
+from django.contrib.auth.models import User
 
-# class Games(models.Model):
-#     user_id =
-#     game_number =
-#     game_start_datetime =
-#     game_type =
-#     bot_level =
-#     user_color =
-#     game_status =    
-
-# class GameMoves(models.Model):
-#     game_number =
-#     move_number =
-#     game_position =
-#     game_status =
+class Games(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    game_number = models.PositiveIntegerField()
+    game_start_datetime = models.DateTimeField(auto_now_add=True)
     
-# class CompletedPuzzles(models.Model):
-#     user_id =
-#     puzzle_completed =
+    GAME_TYPES = [
+        ('bot', 'bot'),
+        ('local', 'local'),
+    ]
+    game_type = models.CharField(max_length=10, choices=GAME_TYPES)
+    
+    bot_level = models.PositiveSmallIntegerField(null=True, blank=True)
+    user_color = models.CharField(max_length=10)
+    
+    GAME_STATUSES = [
+        ('in progress', 'in progress'),
+        ('win', 'win'),
+        ('loss', 'loss'),
+        ('draw', 'draw'),
+    ]
+    game_status = models.CharField(max_length=20, choices=GAME_STATUSES)
+    
+    class Meta:
+        unique_together = ['user', 'game_number']
+
+class GameMoves(models.Model):
+    game = models.ForeignKey(Games, on_delete=models.CASCADE)
+    move_number = models.PositiveIntegerField()
+    game_position = models.CharField(max_length=100)
+    move_notation = models.CharField(max_length=10)
+    move_datetime = models.DateTimeField(auto_now_add=True)
+
+class CompletedPuzzles(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    puzzle_id = models.CharField(max_length=50)
+    completed_datetime = models.DateTimeField(auto_now_add=True)
+    
+    class Meta:
+        unique_together = ['user', 'puzzle_id']

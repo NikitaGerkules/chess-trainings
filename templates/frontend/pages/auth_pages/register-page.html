@@ -10,12 +10,6 @@
 {% endblock %}
 
 {% block content %}
-  {% block topbar %}
-    {% with third_item_content=' ' %}
-      {% include 'frontend/components/topbar.html' %}
-    {% endwith %}
-  {% endblock %}
-
   <div class="container">
     <h3>Register</h3>
 
@@ -43,4 +37,10 @@
   {% for message in messages %}
     <p>{{ message }}</p>
   {% endfor %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.getElementById("third-item-content").innerHTML="";
+</script>
 {% endblock %}

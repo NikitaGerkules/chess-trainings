@@ -1,13 +1,14 @@
 let darkModeSwitch = document.getElementById('darkMode'); //must be on all pages
 
-if(localStorage.getItem('theme')==='dark'){
+if (localStorage.getItem('theme') === 'dark') {
     toggleDarkTheme(true);
     darkModeSwitch.checked = true;
 }
 
-darkModeSwitch.addEventListener('change', function () { 
-    toggleDarkTheme(this.checked)
+darkModeSwitch.addEventListener('change', function () {
+    toggleDarkTheme(this.checked);
 })
+
 
 function toggleDarkTheme(enable) {
     if (enable) {

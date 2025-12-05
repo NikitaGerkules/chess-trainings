@@ -1,25 +1,29 @@
 {% load static %}
 <!DOCTYPE html>
 <html lang="en">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}{% endblock %}</title>
-    <link rel="icon" href="{% static 'favicon.ico' %}" type="image/x-icon">
-    <link rel="stylesheet" href="{% static 'css/mainstyle.css' %}"/>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>
+      {% block title %}
+      {% endblock %}
+    </title>
+    <link rel="icon" href="{% static 'favicon.ico' %}" type="image/x-icon" />
+    <link rel="stylesheet" href="{% static 'css/mainstyle.css' %}" />
     <link rel="stylesheet" href="{% static 'css/topbar.css' %}" />
-    {% block extra_css %}{% endblock %}
-</head>
-
-<body>
-    {% block topbar %}
-        {% include 'frontend/components/topbar.html' with third_item_content=topbar_third_item|default:None %}
+    {% block extra_css %}
     {% endblock %}
-    {% block content %}{% endblock %}
-    <footer> Site by <a style="color: inherit" href="https://github.com/NikitaGerkules">Nikita Gusakov </a></footer>
-    <script src="{% static 'js/basicFunctions.js' %}"></script>
-    {% block extra_js %}{% endblock %}
-</body>
+  </head>
 
+  <body>
+    {% include 'frontend/components/topbar.html' with third_item_content=topbar_third_item|default:None %}
+    {% block content %}
+    {% endblock %}
+    <footer>
+      Site by <a style="color: inherit" href="https://github.com/NikitaGerkules">Nikita Gusakov</a>
+    </footer>
+    <script src="{% static 'js/basicFunctions.js' %}"></script>
+    {% block extra_js %}
+    {% endblock %}
+  </body>
 </html>
