@@ -12,4 +12,7 @@ urlpatterns = [
     path('login-page/', views.login_view, name='login'),
     path('logout/', views.logout_view, name='logout'),
     path('puzzles-page/', views.puzzles_page, name='puzzles_page'),
+    path('api/create-game/', views.create_game, name='create_game'),
+    path('api/save-move/', views.save_move, name='save_move'),
+    path('api/end-game/', views.end_game, name='end_game'),
 ]

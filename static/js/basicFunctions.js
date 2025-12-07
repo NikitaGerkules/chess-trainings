@@ -19,3 +19,7 @@ function toggleDarkTheme(enable) {
         localStorage.setItem('theme', 'light');
     }
 }
+
+function getCSRFToken() {
+    return document.querySelector('[name=csrfmiddlewaretoken]').value;
+}

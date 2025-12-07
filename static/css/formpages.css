@@ -14,7 +14,7 @@
     box-shadow: 0 2px 10px var(--shadow);
 }
 
-body{
+body {
     justify-content: center;
 }
 
@@ -44,8 +44,25 @@ h3 {
     padding: 0;
 }
 
-@media (max-width: 768px){
-    .container{
+.form-input {
+    background-color: var(--light);
+    padding: 5px;
+    border-radius: 5px;
+    width: 100%;
+    border: solid;
+    border-color: var(--brown);
+    border-width: 3px;
+    box-shadow: 0 2px 5px var(--shadow);
+}
+
+.form-input:focus {
+    border-color: var(--brown-light);
+    background-color: var(--light-most);
+    outline: none;
+}
+
+@media (max-width: 768px) {
+    .container {
         min-width: 150px;
         min-height: 300px;
     }

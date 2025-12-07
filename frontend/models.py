@@ -13,7 +13,7 @@ class Games(models.Model):
     game_type = models.CharField(max_length=10, choices=GAME_TYPES)
     
     bot_level = models.PositiveSmallIntegerField(null=True, blank=True)
-    user_color = models.CharField(max_length=10)
+    user_color = models.CharField(max_length=10, null=True, blank=True)
     
     GAME_STATUSES = [
         ('in progress', 'in progress'),
@@ -28,7 +28,7 @@ class Games(models.Model):
 
 class GameMoves(models.Model):
     game = models.ForeignKey(Games, on_delete=models.CASCADE)
-    move_number = models.PositiveIntegerField()
+    move_number = models.CharField(max_length=5)
     game_position = models.CharField(max_length=100)
     move_notation = models.CharField(max_length=10)
     move_datetime = models.DateTimeField(auto_now_add=True)

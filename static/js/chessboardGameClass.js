@@ -1,6 +1,6 @@
 class ChessGame {
 
-    constructor(botGame = false, playerColor = "w", botLevel = 6, startPostion = 'start') {
+    constructor(botGame = false, playerColor = "w", botLevel = null, startPostion = 'start') {
 
         this.playerColor = playerColor;
         this.botGame = botGame;
@@ -20,6 +20,8 @@ class ChessGame {
             onMouseleaveSquare: (src) => this.onMouseleaveSquare(src),
             onMouseupSquare: (src) => this.onMouseupSquare(src)
         });
+
+        this.gameStartedToDB(); //save game info to database
 
         if (botGame) {
             this.stockfish = new Worker('/static/js/stockfish-17.1-asm-341ff22.js');
@@ -51,6 +53,7 @@ class ChessGame {
                     console.log("result:", fromSquare, targetSquare, promotionPiece);
 
                     this.tryMakeMove(fromSquare, targetSquare, promotionPiece); //always valid therefore always success
+                    this.saveMoveToDB(fromSquare+targetSquare+promotionPiece);
                     this.board.clearCircles();
                     this.drawRequiredMoves();
                     this.changeGameStatus(this.botColor);
@@ -171,6 +174,10 @@ class ChessGame {
                 else this.createColumnOverlay("#000000f0", "white", "Black won!")
             }
             else this.createColumnOverlay("#ddddddf0", "black", "Draw.");
+
+            if(this.game.isDraw()) this.gameEndedToDB('draw');
+            else if(this.game.turn() === this.playerColor) this.gameEndedToDB('loss');
+            else this.gameEndedToDB('win');
         }
         //if game is going
         else if (this.game.turn() === "w") {
@@ -289,7 +296,9 @@ class ChessGame {
                 document.getElementById("board").style.pointerEvents = "auto";
                 overlay.parentNode.removeChild(overlay);
 
-                this.tryMakeMove(fromSquare, targetSquare, result);
+                this.tryMakeMove(fromSquare, targetSquare, result); //always valid
+                this.saveMoveToDB(fromSquare+targetSquare+result);
+
                 this.changeGameStatus(piece[0]);
 
                 if (this.botGame && !this.game.isCheckmate()) this.makeBotMove(this.game.fen());
@@ -309,6 +318,9 @@ class ChessGame {
             return 'snapback';
         }
         if (this.botGame && !(this.game.isCheckmate())) this.makeBotMove(this.game.fen())
+
+        this.saveMoveToDB(fromSquare + targetSquare +'q'); //save if everything ok and move was made
+
         return true;
     }
 
@@ -396,6 +408,90 @@ class ChessGame {
             this.changeGameStatus();
         }
         this.drawRequiredMoves();
+    }
+
+    async gameStartedToDB() {
+        let response;
+        if (this.botGame) {
+            response = await fetch('/api/create-game/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCSRFToken()
+                },
+                body: JSON.stringify({
+                    game_type: 'bot',
+                    bot_level: this.botLevel,
+                    user_color: this.playerColor
+                })
+            });
+        }
+        else{
+             response = await fetch('/api/create-game/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCSRFToken()
+                },
+                body: JSON.stringify({
+                    game_type: 'local'
+                })
+            });
+        }
+
+        const data = await response.json();
+        if (data.success) {
+            console.log('Game created with ID:', data.game_id);
+            this.gameId = data.game_id;
+            return data.game_id;
+        } else {
+            console.error('Failed to create game:', data.error);
+            return null;
+        }
+    }
+
+    async saveMoveToDB(move) {
+        const response = await fetch('/api/save-move/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCSRFToken()
+            },
+            body: JSON.stringify({
+                game_id: this.gameId,
+                move_number: this.game.moveNumber() + this.game.turn(),
+                game_position: this.game.fen(),
+                move_notation: move
+            })
+        });
+
+        const data = await response.json();
+        if (data.success) {
+            console.log('Move saved:', move);
+        } else {
+            console.error('Failed to save move:', data.error);
+        }
+    }
+
+    async gameEndedToDB(result) {
+        const response = await fetch('/api/end-game/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCSRFToken()
+            },
+            body: JSON.stringify({
+                game_id: this.gameId,
+                game_status: result  // 'win', 'loss', or 'draw'
+            })
+        });
+
+        const data = await response.json();
+        if (data.success) {
+            console.log('Game ended with result:', result);
+        } else {
+            console.error('Failed to end game:', data.error);
+        }
     }
 }
 

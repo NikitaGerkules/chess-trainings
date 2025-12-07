@@ -2,36 +2,40 @@
 {% load static %}
 
 {% block title %}
-  Sign In
+Sign In
 {% endblock %}
 
 {% block extra_css %}
-  <link rel="stylesheet" href="{% static 'css/formpages.css' %}" />
+<link rel="stylesheet" href="{% static 'css/formpages.css' %}" />
 {% endblock %}
 
 {% block content %}
-  <div class="container">
-    <h3>Sign In</h3>
+<div class="container">
+	<h3>Sign In</h3>
 
-    <form method="POST">
-      {% csrf_token %}
-      <label>Username:</label>
-      <input class="form-input" type="text" name="username" required />
+	<form method="POST">
+		{% csrf_token %}
+		<label>Username:</label>
+		<input class="form-input" type="text" name="username" required />
 
-      <label>Password:</label>
-      <input class="form-input" type="password" name="password" required />
+		<label>Password:</label>
+		<input class="form-input" type="password" name="password" required />
 
-      <button class="button" type="submit">Sign In</button>
-    </form>
+		<button class="button" type="submit">Sign In</button>
+	</form>
 
-    {% for message in messages %}
-      <div class="error">{{ message }}</div>
-    {% endfor %}
-  </div>
+	<div style="font-size: 0.5em">
+		Don't have an account? <a style="color: inherit; font-size: 1.1em" href="{% url 'register' %}">Register one.</a>
+	</div>
+	{% for message in messages %} <div class="error">
+		{{ message }}
+	</div>
+	{% endfor %}
+</div>
 {% endblock %}
 
 {% block extra_js %}
 <script>
-  document.getElementById("third-item-content").innerHTML="";
+	document.getElementById("third-item-content").innerHTML = "";
 </script>
 {% endblock %}
