@@ -47,20 +47,22 @@
     {%if user.is_authenticated%}
     <script>
         const DJANGO_INFO = {
-            username: "{{ user.username|escapejs }}"
+            username: "{{ user.username|escapejs }}",
+            isAuthenticated: true
         };
     </script>
     {%else%}
     <script>
         const DJANGO_INFO = {
-            username: "You"
+            username: "You",
+            isAuthenticated: false
         };
     </script>
     {%endif%}
     <script>
         window.exports = window.exports || {};
     </script>
-    <script src="https://unpkg.com/chess.js@1.4.0/dist/cjs/chess.js"></script>
+	<script src="https://unpkg.com/chess.js@1.4.0/dist/cjs/chess.js"></script>
     <script src="https://unpkg.com/@chrisoakman/chessboard2@0.5.0/dist/chessboard2.min.js"></script>
     <script src="{% static 'js/basicFunctions.js' %}"></script>
     <script src="{% static 'js/chessboardGameClass.js' %}"></script>

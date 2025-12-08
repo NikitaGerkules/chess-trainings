@@ -50,10 +50,10 @@ class ChessGame {
                     if (message[1].length === 5) {
                         promotionPiece = message[1][4];
                     }
-                    console.log("result:", fromSquare, targetSquare, promotionPiece);
+                    //console.log("result:", fromSquare, targetSquare, promotionPiece);
 
                     this.tryMakeMove(fromSquare, targetSquare, promotionPiece); //always valid therefore always success
-                    this.saveMoveToDB(fromSquare+targetSquare+promotionPiece);
+                    this.saveMoveToDB(fromSquare + targetSquare + promotionPiece);
                     this.board.clearCircles();
                     this.drawRequiredMoves();
                     this.changeGameStatus(this.botColor);
@@ -175,8 +175,8 @@ class ChessGame {
             }
             else this.createColumnOverlay("#ddddddf0", "black", "Draw.");
 
-            if(this.game.isDraw()) this.gameEndedToDB('draw');
-            else if(this.game.turn() === this.playerColor) this.gameEndedToDB('loss');
+            if (this.game.isDraw()) this.gameEndedToDB('draw');
+            else if (this.game.turn() === this.playerColor) this.gameEndedToDB('loss');
             else this.gameEndedToDB('win');
         }
         //if game is going
@@ -297,7 +297,7 @@ class ChessGame {
                 overlay.parentNode.removeChild(overlay);
 
                 this.tryMakeMove(fromSquare, targetSquare, result); //always valid
-                this.saveMoveToDB(fromSquare+targetSquare+result);
+                this.saveMoveToDB(fromSquare + targetSquare + result);
 
                 this.changeGameStatus(piece[0]);
 
@@ -319,7 +319,7 @@ class ChessGame {
         }
         if (this.botGame && !(this.game.isCheckmate())) this.makeBotMove(this.game.fen())
 
-        this.saveMoveToDB(fromSquare + targetSquare +'q'); //save if everything ok and move was made
+        this.saveMoveToDB(fromSquare + targetSquare + 'q'); //save if everything ok and move was made
 
         return true;
     }
@@ -411,6 +411,8 @@ class ChessGame {
     }
 
     async gameStartedToDB() {
+        if (!DJANGO_INFO.isAuthenticated) return false;
+
         let response;
         if (this.botGame) {
             response = await fetch('/api/create-game/', {
@@ -426,8 +428,8 @@ class ChessGame {
                 })
             });
         }
-        else{
-             response = await fetch('/api/create-game/', {
+        else {
+            response = await fetch('/api/create-game/', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -451,6 +453,8 @@ class ChessGame {
     }
 
     async saveMoveToDB(move) {
+        if (!DJANGO_INFO.isAuthenticated) return false;
+
         const response = await fetch('/api/save-move/', {
             method: 'POST',
             headers: {
@@ -474,6 +478,8 @@ class ChessGame {
     }
 
     async gameEndedToDB(result) {
+        if (!DJANGO_INFO.isAuthenticated) return false;
+
         const response = await fetch('/api/end-game/', {
             method: 'POST',
             headers: {
