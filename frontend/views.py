@@ -23,6 +23,9 @@ def bot_game(request):
 def puzzles_page(request):
     return render(request, 'frontend/pages/puzzles-page.html')
 
+def history_page(request):
+    return render(request, 'frontend/pages/history-page.html')
+
 def register_view(request):
     if request.method == 'POST':
         username = request.POST['username']

@@ -5,6 +5,8 @@
     top: 80px;
     display: flex;
     flex-wrap: wrap;
+    align-content: stretch;
+    justify-content: space-around;
     gap: 30px;
     padding: 20px;
     box-sizing: border-box;
@@ -14,4 +16,25 @@
     min-height: 25%;
     min-width: 25%;
     display: flex;
+    padding: 12px;
+    background-color: var(--light-most);
+    justify-content: center;
+    align-items: center;
+    height: auto; 
+    align-self: stretch;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px var(--shadow);
+    cursor: pointer; 
+}
+
+.container-item:hover{
+    background-color: var(--light);
+}
+
+body.dark-theme .container-item{
+    background-color: var(--dark-least);
+}
+
+body.dark-theme .container-item:hover{
+    background-color: var(--grey-dark);
 }

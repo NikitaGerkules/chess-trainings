@@ -33,7 +33,7 @@ Chess Crown
 		</div>
 	</div>
 	{% if user.is_authenticated %}
-	<div class="container-item">Game History</div>
+	<div class="container-item" onclick="window.location.href = '{% url 'history_page' %}'">Game History</div>
 	{%endif%}
 </div>
 {% endblock %}
