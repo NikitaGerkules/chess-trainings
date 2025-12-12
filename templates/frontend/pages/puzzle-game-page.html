@@ -1,0 +1,17 @@
+{% extends "frontend/components/base-chessboard.html" %}
+{% load static %}
+
+{% block title%}Puzzle Game{% endblock %}
+
+{% block header %}Puzzle Game{% endblock %}
+
+{% block right_sidebar%}
+<div id="game-status" class="right-sidebar-item">
+    Game in progress
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/puzzleGameClass.js' %}"></script>
+<script src="{% static 'js/puzzle-chessboard.js' %}"></script>
+{% endblock  %}

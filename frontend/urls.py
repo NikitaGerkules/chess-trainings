@@ -8,6 +8,7 @@ urlpatterns = [
     path('components/sidebar/', views.sidebar_component, name='sidebar_component'),
     path('local-game-page/', views.local_game, name='local_game'),
     path('bot-game-page/', views.bot_game, name='bot_game'),
+    path('puzzle-game-page', views.puzzle_game_page, name='puzzle_game'),
     path('register-page/', views.register_view, name='register'),
     path('login-page/', views.login_view, name='login'),
     path('logout/', views.logout_view, name='logout'),

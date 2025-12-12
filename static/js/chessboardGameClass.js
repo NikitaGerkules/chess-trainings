@@ -2,6 +2,7 @@ class ChessGame {
 
     constructor(botGame = false, playerColor = "w", botLevel = null, startPostion = 'start') {
 
+        this.startPostion = startPostion;
         this.playerColor = playerColor;
         this.botGame = botGame;
         this.botLevel = botLevel;
@@ -11,6 +12,7 @@ class ChessGame {
         this.squareSelected = false;
 
         this.game = new Chess();
+
         this.board = Chessboard2('board', {
             position: startPostion,
             draggable: true,
@@ -21,65 +23,7 @@ class ChessGame {
             onMouseupSquare: (src) => this.onMouseupSquare(src)
         });
 
-        this.gameStartedToDB(); //save game info to database
-
-        if (botGame) {
-            this.stockfish = new Worker('/static/js/stockfish-17.1-asm-341ff22.js');
-
-            this.stockfish.onmessage = (event) => {
-                const message = event.data.split(' ');
-                // console.log(message);
-
-                if (message[0] === "uciok") {
-                    this.stockfish.postMessage("setoption name UCI_LimitStrength value true");
-                    this.stockfish.postMessage(`setoption name UCI_Elo value ${this.botElo}`);
-                    this.stockfish.postMessage("isready");
-                }
-
-                if (message[0] === "readyok") { //just to ensure stokifsh was loaded properly
-                    console.log(message[0]);
-                }
-
-
-
-                if (message[0] === 'bestmove') { //makes best move after this call
-                    // console.log("log:", event.data);
-                    let fromSquare = message[1][0] + message[1][1];
-                    let targetSquare = message[1][2] + message[1][3];
-                    let promotionPiece = 'q';
-                    if (message[1].length === 5) {
-                        promotionPiece = message[1][4];
-                    }
-                    //console.log("result:", fromSquare, targetSquare, promotionPiece);
-
-                    this.tryMakeMove(fromSquare, targetSquare, promotionPiece); //always valid therefore always success
-                    this.saveMoveToDB(fromSquare + targetSquare + promotionPiece);
-                    this.board.clearCircles();
-                    this.drawRequiredMoves();
-                    this.changeGameStatus(this.botColor);
-                }
-            };
-
-            this.stockfish.postMessage("uci");//to check finally
-
-            document.getElementById('game-status').style.display = 'none';
-            const whiteName = document.getElementById('white_player_name');
-            const blackName = document.getElementById('black_player_name');
-            if (playerColor === 'w') {
-                whiteName.innerText = DJANGO_INFO.username;
-                blackName.innerText = 'Chess Bot';
-                document.getElementById('black_player_rating').innerText = `lvl. ${this.botLevel}`;
-            }
-            else {
-                blackName.innerText = DJANGO_INFO.username;
-                whiteName.innerText = 'Chess Bot';
-                document.getElementById('white_player_rating').innerText = `lvl. ${this.botLevel}`;
-            }
-
-            if (playerColor === 'b') {
-                this.makeBotMove(this.game.fen());
-            }
-        }
+        if (botGame) this.setupBot();
 
         if (this.playerColor === 'b') {
             this.flipOrientation();
@@ -87,6 +31,8 @@ class ChessGame {
         }
         else this.changeGameStatus();
 
+        if (startPostion !== 'start') this.game.load(startPostion)
+        else this.gameStartedToDB(); //save new game info to database
 
         document.getElementById('board').addEventListener('touchend', (e) => { //for onMouseupEvent to work on mobile
             // console.log('ended');
@@ -105,6 +51,65 @@ class ChessGame {
 
             touch.target.dispatchEvent(mouseUpEvent);
         }, { passive: false, capture: true });
+    }
+
+    setupBot() {
+        this.stockfish = new Worker('/static/js/stockfish-17.1-asm-341ff22.js');
+
+        this.stockfish.onmessage = (event) => {
+            const message = event.data.split(' ');
+            // console.log(message);
+
+            if (message[0] === "uciok") {
+                this.stockfish.postMessage("setoption name UCI_LimitStrength value true");
+                this.stockfish.postMessage(`setoption name UCI_Elo value ${this.botElo}`);
+                this.stockfish.postMessage("isready");
+            }
+
+            if (message[0] === "readyok") { //just to ensure stokifsh was loaded properly
+                console.log(message[0]);
+            }
+
+
+
+            if (message[0] === 'bestmove') { //makes best move after this call
+                // console.log("log:", event.data);
+                let fromSquare = message[1][0] + message[1][1];
+                let targetSquare = message[1][2] + message[1][3];
+                let promotionPiece = 'q';
+                if (message[1].length === 5) {
+                    promotionPiece = message[1][4];
+                }
+                //console.log("result:", fromSquare, targetSquare, promotionPiece);
+
+                if (this.playerColor !== this.game.turn()) this.tryMakeMove(fromSquare, targetSquare, promotionPiece) //makes move if it's bot move
+                this.bestMove = fromSquare + targetSquare + promotionPiece; //saves best move
+                this.saveMoveToDB(fromSquare + targetSquare + promotionPiece);
+                this.board.clearCircles();
+                this.drawRequiredMoves();
+                this.changeGameStatus();
+            }
+        };
+
+        this.stockfish.postMessage("uci");//to check finally
+
+        document.getElementById('game-status').style.display = 'none';
+        const whiteName = document.getElementById('white_player_name');
+        const blackName = document.getElementById('black_player_name');
+        if (this.playerColor === 'w') {
+            whiteName.innerText = DJANGO_INFO.username;
+            blackName.innerText = 'Chess Bot';
+            document.getElementById('black_player_rating').innerText = `lvl. ${this.botLevel}`;
+        }
+        else {
+            blackName.innerText = DJANGO_INFO.username;
+            whiteName.innerText = 'Chess Bot';
+            document.getElementById('white_player_rating').innerText = `lvl. ${this.botLevel}`;
+        }
+
+        if (this.playerColor === 'b') {
+            this.makeBotMove(this.game.fen());
+        }
     }
 
     onDragStart(src) {

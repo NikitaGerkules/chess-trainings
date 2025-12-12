@@ -23,6 +23,9 @@ def bot_game(request):
 def puzzles_page(request):
     return render(request, 'frontend/pages/puzzles-page.html')
 
+def puzzle_game_page(request):
+    return render(request, 'frontend/pages/puzzle-game-page.html')
+
 def history_page(request):
     return render(request, 'frontend/pages/history-page.html')
 
