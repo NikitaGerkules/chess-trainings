@@ -1,38 +1,50 @@
-class PuzzleGame extends ChessGame{
-    constructor(startPos){
+class PuzzleGame extends ChessGame {
+    constructor(startPos, solutionSequence, puzzleNumber) {
         let playerColor = startPos.split(' ')[1];
-        console.log(playerColor);
-        super(true, playerColor, 2, startPos);
-        this.makeBotMove(startPos);
+        super(false, playerColor, 2, startPos);
+        this.currentMove = 0;
+        this.solutionSequence = solutionSequence;
+        this.puzzleNumber = puzzleNumber;
     }
 
-    //no need in saving
-    async gameStartedToDB() {}
-    async saveMoveToDB(move) {}
-    async gameEndedToDB(result) {}
+    //no need in saving these
+    async gameStartedToDB() { }
+    async saveMoveToDB(move) { }
+    async gameEndedToDB(result) { }
+
+    moveStringToSequence(move) {
+        let fromSquare = move[0] + move[1];
+        let targetSquare = move[2] + move[3];
+        let promotionPiece = 'q';
+        if (move.length === 5) promotionPiece = move[4];
+        return [fromSquare, targetSquare, promotionPiece]
+    }
 
     makeUserMove(fromSquare, targetSquare, piece) {
-        const result = this.tryMakeMove(fromSquare, targetSquare);
+        const result = this.tryMakeMove(fromSquare, targetSquare); //if not legal just returns
         if (!result) return 'snapback';
-        if (result && this.isPromotion(piece, targetSquare[1], fromSquare[1])) {
-            this.game.undo();
-            this.board.position(this.game.fen());
-            // console.log(game.fen());
-            this.promotionDialog(fromSquare, targetSquare, piece);
-            console.log("promotion dialog triggered");
-            return 'snapback';
-        }
-        if (this.botGame && !(this.game.isCheckmate())) this.makeBotMove(this.game.fen())
 
-        this.saveMoveToDB(fromSquare + targetSquare + 'q'); //save if everything ok and move was made
-
-        console.log(this.bestMove.slice(0, -1));
-        if(fromSquare+targetSquare !== this.bestMove.slice(0, -1)){
+        if (fromSquare + targetSquare === this.solutionSequence[this.currentMove] || fromSquare + targetSquare + piece === this.solutionSequence[this.currentMove]) {
+            this.currentMove += 1;
+            if (this.currentMove >= this.solutionSequence.length) return 'snapback'; //end of the puzzle
+            let move = this.moveStringToSequence(this.solutionSequence[this.currentMove]);
+            this.tryMakeMove(move[0], move[1], move[2]);
+            this.currentMove += 1;
+        } else {
             this.game.load(this.startPosition);
-            this.board.position(this.game.fen());
+            this.board.position(this.startPosition);
+            this.currentMove = 0;
             this.changeGameStatus();
+            return 'snapback';
         }
 
         return true;
+    }
+
+    changeGameStatus() {
+        if (this.game.isGameOver()) {
+            this.createColumnOverlay("#49d160f0", "white", "Puzzle Completed");
+
+        }
     }
 }

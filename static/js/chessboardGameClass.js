@@ -1,8 +1,8 @@
 class ChessGame {
 
-    constructor(botGame = false, playerColor = "w", botLevel = null, startPostion = 'start') {
+    constructor(botGame = false, playerColor = "w", botLevel = null, startPosition = 'start', gameId = null) {
 
-        this.startPostion = startPostion;
+        this.startPosition = startPosition;
         this.playerColor = playerColor;
         this.botGame = botGame;
         this.botLevel = botLevel;
@@ -10,11 +10,13 @@ class ChessGame {
         this.botDepth = BOT_DEPTHS_FOR_LVL[botLevel - 1];
         this.draggingNow = false;
         this.squareSelected = false;
+        this.lastMove = null;
+        this.gameId = gameId;
 
         this.game = new Chess();
 
         this.board = Chessboard2('board', {
-            position: startPostion,
+            position: startPosition,
             draggable: true,
             onDragStart: (src) => this.onDragStart(src),
             onDrop: (src) => this.onDrop(src),
@@ -31,8 +33,8 @@ class ChessGame {
         }
         else this.changeGameStatus();
 
-        if (startPostion !== 'start') this.game.load(startPostion)
-        else this.gameStartedToDB(); //save new game info to database
+        if (startPosition !== 'start') this.game.load(startPosition)
+        else if(gameId === null) this.gameStartedToDB(); //save new game info to database
 
         document.getElementById('board').addEventListener('touchend', (e) => { //for onMouseupEvent to work on mobile
             // console.log('ended');
@@ -81,9 +83,7 @@ class ChessGame {
                     promotionPiece = message[1][4];
                 }
                 //console.log("result:", fromSquare, targetSquare, promotionPiece);
-
-                if (this.playerColor !== this.game.turn()) this.tryMakeMove(fromSquare, targetSquare, promotionPiece) //makes move if it's bot move
-                this.bestMove = fromSquare + targetSquare + promotionPiece; //saves best move
+                this.tryMakeMove(fromSquare, targetSquare, promotionPiece) //makes best move(always valid)
                 this.saveMoveToDB(fromSquare + targetSquare + promotionPiece);
                 this.board.clearCircles();
                 this.drawRequiredMoves();
@@ -116,6 +116,8 @@ class ChessGame {
         // console.log('onDragStart - src:', src);
 
         this.board.clearCircles();
+        this.draggingNow = true;
+        this.drawRequiredMoves();
 
         if (this.squareSelected) { //chessboard library problem, manual fix
             const legalMoves = this.game.moves({ square: this.squareSelected, verbose: true });
@@ -135,8 +137,6 @@ class ChessGame {
         }
 
         if (this.game.turn() != src.piece[0]) return false; //doesn't allow wrong player to move;
-
-        this.draggingNow = true;
 
         this.drawPossibleMoves(src.square);
 
@@ -168,6 +168,45 @@ class ChessGame {
         return result;
     }
 
+    makeUserMove(fromSquare, targetSquare, piece) {
+        const result = this.tryMakeMove(fromSquare, targetSquare);
+        if (!result) return 'snapback';
+        if (result && this.isPromotion(piece, targetSquare[1], fromSquare[1])) {
+            this.game.undo();
+            this.board.position(this.game.fen());
+            // console.log(game.fen());
+            this.promotionDialog(fromSquare, targetSquare, piece);
+            console.log("promotion dialog triggered");
+            return 'snapback';
+        }
+        if (this.botGame && !(this.game.isCheckmate())) this.makeBotMove(this.game.fen())
+
+        this.saveMoveToDB(fromSquare + targetSquare + 'q'); //save if everything ok and move was made
+
+        return true;
+    }
+
+    tryMakeMove(source, target, promotionPiece = 'q') {
+        try {
+            this.game.move({
+                from: source,
+                to: target,
+                promotion: promotionPiece
+            })
+        }
+        catch (error) {
+            // console.log("illegal:", source, target, promotionPiece);
+            this.drawRequiredMoves(); //draws already existing
+            return false;
+        }
+        this.board.position(this.game.fen());
+        this.pieceSelected = false; //stop selected if move made
+        this.lastMove = [source, target];
+        this.drawRequiredMoves(); //draws appeared after this move
+
+        return true;
+    }
+
     changeGameStatus() {
         const statusElem = document.getElementById("game-status");
 
@@ -185,6 +224,7 @@ class ChessGame {
             else this.gameEndedToDB('win');
         }
         //if game is going
+        if(this.botGame && this.botLevel<3) return true; //bot moves too fast to change colors
         else if (this.game.turn() === "w") {
             statusElem.innerHTML = "Game in progress<br>White to move";
             document.getElementById("white-card").style.outline = "rgba(15, 231, 80, 1) solid 4px";
@@ -248,7 +288,7 @@ class ChessGame {
             document.getElementById(circleID).style.pointerEvents = 'none';
         }
 
-        if (this.squareSelected) { //false or selected square
+        if (this.squareSelected && !this.draggingNow) { //false or selected square
             circleID = this.board.addCircle({
                 color: 'green',
                 square: this.squareSelected,
@@ -257,6 +297,23 @@ class ChessGame {
             });
             document.getElementById(circleID).style.pointerEvents = 'none';
             this.drawPossibleMoves(this.squareSelected);
+        }
+
+        if(this.lastMove){
+            circleID = this.board.addCircle({
+                color: '#bbbd62ff',
+                square: this.lastMove[0],
+                opacity: 0.2,
+                size: 'large'
+            });
+            document.getElementById(circleID).style.pointerEvents = 'none';
+            circleID = this.board.addCircle({
+                color: '#bbbd62ff',
+                square: this.lastMove[1],
+                opacity: 0.2,
+                size: 'large'
+            });
+            document.getElementById(circleID).style.pointerEvents = 'none';
         }
     }
 
@@ -309,44 +366,6 @@ class ChessGame {
                 if (this.botGame && !this.game.isCheckmate()) this.makeBotMove(this.game.fen());
             });
         });
-    }
-
-    makeUserMove(fromSquare, targetSquare, piece) {
-        const result = this.tryMakeMove(fromSquare, targetSquare);
-        if (!result) return 'snapback';
-        if (result && this.isPromotion(piece, targetSquare[1], fromSquare[1])) {
-            this.game.undo();
-            this.board.position(this.game.fen());
-            // console.log(game.fen());
-            this.promotionDialog(fromSquare, targetSquare, piece);
-            console.log("promotion dialog triggered");
-            return 'snapback';
-        }
-        if (this.botGame && !(this.game.isCheckmate())) this.makeBotMove(this.game.fen())
-
-        this.saveMoveToDB(fromSquare + targetSquare + 'q'); //save if everything ok and move was made
-
-        return true;
-    }
-
-    tryMakeMove(source, target, promotionPiece = 'q') {
-        try {
-            this.game.move({
-                from: source,
-                to: target,
-                promotion: promotionPiece
-            })
-        }
-        catch (error) {
-            // console.log("illegal:", source, target, promotionPiece);
-            this.drawRequiredMoves(); //draws already existing
-            return false;
-        }
-        this.board.position(this.game.fen());
-        this.pieceSelected = false; //stop selected if move made
-        this.drawRequiredMoves(); //draws appeared after this move
-
-        return true;
     }
 
     flipPlayerCards() {
