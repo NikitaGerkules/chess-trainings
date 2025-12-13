@@ -11,7 +11,7 @@
 
 {% block content %}
   <div class="container">
-    <div class="container-item" onclick="startPuzzle(1)">Puzzle 1</div>
+    <div class="container-item" data-number="1" onclick="startPuzzle(1)">Puzzle 1</div>
     <div class="container-item">In Progress...</div>
     <div class="container-item">In Progress...</div>
     <div class="container-item">In Progress...</div>
@@ -24,12 +24,34 @@
   </div>
 {% endblock %}
 
-
 {% block extra_js %}
-<script>
-function startPuzzle(puzzleNumber){
-		window.location.href = `{% url 'puzzle_game' %}?number=${puzzleNumber}`;
-	}
-</script>
-{% endblock extra_js %}
+  <script>
+    function startPuzzle(puzzleNumber) {
+      window.location.href = `{% url 'puzzle_game' %}?number=${puzzleNumber}`
+    }
+  </script>
 
+  <script>
+    async function UpdatePuzzles() {
+      try {
+        const response = await fetch('/api/puzzles/get/')
+        const data = await response.json()
+    
+        if (data.success || data.puzzles) {
+          const completedPuzzles = data.puzzles || []
+    
+          document.querySelectorAll('.container-item').forEach((item) => {
+            const isCompleted = completedPuzzles.some((p) => p.puzzle_number == item.dataset.number );
+    
+            if (isCompleted) {
+              item.textContent += ' - Completed';
+            }
+          });
+        }
+      } catch (error) {
+        console.error('Error loading completed puzzles:', error)
+      }
+    }
+    UpdatePuzzles();
+  </script>
+{% endblock %}

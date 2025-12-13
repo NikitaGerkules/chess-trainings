@@ -25,8 +25,6 @@ class ChessGame {
             onMouseupSquare: (src) => this.onMouseupSquare(src)
         });
 
-        if (botGame) this.setupBot();
-
         if (this.playerColor === 'b') {
             this.flipOrientation();
             this.changeGameStatus();
@@ -35,6 +33,8 @@ class ChessGame {
 
         if (startPosition !== 'start') this.game.load(startPosition)
         else if(gameId === null) this.gameStartedToDB(); //save new game info to database
+
+        if (botGame) this.setupBot();
 
         document.getElementById('board').addEventListener('touchend', (e) => { //for onMouseupEvent to work on mobile
             // console.log('ended');
@@ -107,13 +107,20 @@ class ChessGame {
             document.getElementById('white_player_rating').innerText = `lvl. ${this.botLevel}`;
         }
 
-        if (this.playerColor === 'b') {
+        if (this.playerColor === 'b' && this.game.turn() != this.playerColor) {
             this.makeBotMove(this.game.fen());
         }
     }
 
     onDragStart(src) {
         // console.log('onDragStart - src:', src);
+        if (this.game.isGameOver()) return false; //no dragging after game ends
+
+        if (this.botGame && this.game.turn() != this.playerColor) { //doesn't allow player to drag piecies while bot is thinking
+            return false;
+        }
+
+        if (this.game.turn() != src.piece[0]) return false; //doesn't allow wrong player to move;
 
         this.board.clearCircles();
         this.draggingNow = true;
@@ -129,14 +136,6 @@ class ChessGame {
                 }
             }
         }
-
-        if (this.game.isGameOver()) return false; //no dragging after game ends
-
-        if (this.botGame && this.game.turn() != this.playerColor) { //doesn't allow player to drag piecies while bot is thinking
-            return false;
-        }
-
-        if (this.game.turn() != src.piece[0]) return false; //doesn't allow wrong player to move;
 
         this.drawPossibleMoves(src.square);
 
@@ -195,7 +194,7 @@ class ChessGame {
             })
         }
         catch (error) {
-            // console.log("illegal:", source, target, promotionPiece);
+            console.log("illegal:", source, target, promotionPiece);
             this.drawRequiredMoves(); //draws already existing
             return false;
         }
@@ -301,14 +300,14 @@ class ChessGame {
 
         if(this.lastMove){
             circleID = this.board.addCircle({
-                color: '#bbbd62ff',
+                color: '#94c258ff',
                 square: this.lastMove[0],
                 opacity: 0.2,
                 size: 'large'
             });
             document.getElementById(circleID).style.pointerEvents = 'none';
             circleID = this.board.addCircle({
-                color: '#bbbd62ff',
+                color: '#94c258ff',
                 square: this.lastMove[1],
                 opacity: 0.2,
                 size: 'large'
@@ -413,9 +412,8 @@ class ChessGame {
     }
 
     onMouseupSquare(src) {
-        // console.log('triggered');
+        console.log(this.squareSelected, this.draggingNow);
         if (this.squareSelected && !this.draggingNow) {
-
             const legalMoves = this.game.moves({ square: this.squareSelected, verbose: true });
 
             let piece = this.game.get(this.squareSelected).color + this.game.get(this.squareSelected).type;
@@ -478,7 +476,9 @@ class ChessGame {
 
     async saveMoveToDB(move) {
         if (!DJANGO_INFO.isAuthenticated) return false;
-
+        let moveNumber = this.game.moveNumber()*2;
+        if (this.game.turn()==='w') moveNumber -= 1;
+        console.log(this.game.moveNumber());
         const response = await fetch('/api/save-move/', {
             method: 'POST',
             headers: {
@@ -487,7 +487,7 @@ class ChessGame {
             },
             body: JSON.stringify({
                 game_id: this.gameId,
-                move_number: this.game.moveNumber() + this.game.turn(),
+                move_number: moveNumber,
                 game_position: this.game.fen(),
                 move_notation: move
             })

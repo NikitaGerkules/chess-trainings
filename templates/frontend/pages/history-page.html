@@ -1,24 +1,79 @@
-{% {% extends 'frontend/components/base.html' %}%}
+{% extends 'frontend/components/base.html' %}
+{% load static %}
 
 {% block title %}
   Game history
 {% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/history-page.css' %}" />
-{% endblock extra_css %}
-    
+  <link rel="stylesheet" href="{% static 'css/history-page.css' %}" />
+{% endblock %}
 
 {% block content %}
-<div class="list" id="baseList"> 
-
-</div>
-{% endblock content %}
-    
-
+  <div class="list" id="baseList"></div>
+{% endblock %}
 
 {% block extra_js %}
-    <script> 
-    </script>
-{% endblock extra_js %}
+  <script>
+    let baseList = document.getElementById('baseList')
     
+    async function loadGames() {
+      try {
+        const response = await fetch('/api/games/get/');
+        const data = await response.json();
+
+        if (!data.success || data.count === 0) {
+          baseList.innerHTML = `
+                                    <div class="item">
+                                        No games found. Play a game to see your history here!
+                                    </div>
+                                `
+          return
+        }
+    
+        let gamesHTML = ''
+    
+        data.games.forEach((game) => {
+          const gameTypeText = game.game_type
+    
+          const userColorText = game.user_color
+    
+          const gameStatus = game.game_status
+    
+          gamesHTML += `      
+                      <div class="item pointer" onclick="gameFromHistoryPage(${game.id}, '${gameTypeText}', ${game.bot_level}, '${userColorText}', '${gameStatus}')">
+                              <span>Game #${game.game_number}</span><span>Type: ${gameTypeText}</span><span>Your color:${userColorText}</span><span>Status: ${gameStatus}</span>
+                      </div>
+                      `
+        })
+    
+        baseList.innerHTML = gamesHTML
+      } catch (error) {
+        console.error('Error loading games:', error)
+        document.getElementById('gamesContainer').innerHTML = `
+                                <div class="no-games">
+                                    Error loading games. Please try again later.
+                                </div>
+                            `
+      } 
+    }
+    loadGames();
+
+    function gameFromHistoryPage(gameID, gameType, botLevel = null, playerColor, status){
+        if(status !== 'in progress'){
+        window.location.href = `{% url 'history_game' %}?id=${gameID}&type=${gameType}&lvl=${botLevel}&color=${playerColor}`;
+        }
+        else if (gameType === 'local') {
+            window.location.href = `{% url 'local_game' %}?id=${gameID}`;
+        }
+        else if (gameType === 'bot'){
+            window.location.href = `{% url 'bot_game' %}?id=${gameID}&color=${playerColor}&botLvl=${botLevel}`;
+        }
+    }
+  </script>
+
+  <script>
+    let footer = document.getElementsByTagName('footer')[0];
+    footer.style.display = 'none';
+  </script>
+{% endblock %}

@@ -44,7 +44,33 @@ class PuzzleGame extends ChessGame {
     changeGameStatus() {
         if (this.game.isGameOver()) {
             this.createColumnOverlay("#49d160f0", "white", "Puzzle Completed");
+            this.puzzleCompletedToDB();
+        }
+    }
 
+    async puzzleCompletedToDB() {
+        if (!DJANGO_INFO.isAuthenticated) return false;
+
+        let response;
+
+        response = await fetch('/api/puzzles/add/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCSRFToken()
+            },
+            body: JSON.stringify({
+                puzzle_number: this.puzzleNumber
+            })
+        });
+
+
+        const data = await response.json();
+        if (data.success) {
+            return data;
+        } else {
+            console.error('Failed', data.error || data.message);
+            return null;
         }
     }
 }

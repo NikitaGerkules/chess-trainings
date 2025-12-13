@@ -1,0 +1,20 @@
+.list{
+    padding: 20px;
+    background-color: var(--light);
+    margin-top: 110px;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px var(--shadow);
+    min-width: 80vw;
+}
+
+body.dark-theme .list{
+    background-color: var(--dark-least);
+}
+
+.item{
+    min-width: 100%;
+    display: flex;
+    justify-content: space-between;  
+    margin-bottom: 8px;
+    margin-top: 8px;
+}

@@ -1,20 +1,37 @@
 <div id="sidebar" class="sidebar">
-    <button id="closeBtn" class="close-btn">×</button>
+  <button id="closeBtn" class="close-btn">×</button>
 
-    <div class="sidebar-content">
-        <h3 id="username">Settings</h3>
+  <div class="sidebar-content">
+    <h3 class="pointer" onclick="window.location.href = '{% url 'index' %}'">CHESS CROWN</h3>
 
-        <div class="option-group">
-            <label class="toggle">
-                <input type="checkbox" id="darkMode">
-                <span class="toggle-label">Dark Theme</span>
-            </label>
-        </div>
-        <div class="option-group">
-            <button class="button" onclick="game.flipOrientation()">Flip orientation</button>
-        </div>
+    <div class="option-group">
+      {% if user.is_authenticated %}
+        <span class="pointer sidebar-list list-trigger" style="z-index: 101;" id="username">{{ user.username }}👤</span>
+        <span class="list-item-wrapper">
+          <div class="list-item">
+            <button class="button" style="z-index: 100;" onclick="window.location.href = '{% url 'logout' %}'">Log Out</button>
+          </div>
+        </span>
+      {% else %}
+        <span class="pointer" onclick="window.location.href = '{% url 'login' %}'">Log In</span>
+      {% endif %}
     </div>
-    <footer style="align-self: center; font-size: 1em"> Site by <a style="color: inherit" href="https://github.com/NikitaGerkules">Nikita Gusakov </a></footer>
+
+    <h4 id="username">Settings:</h4>
+
+    <div class="option-group">
+      <label class="toggle">
+        <input type="checkbox" id="darkMode" />
+        <span class="toggle-label">Dark Theme</span>
+      </label>
+    </div>
+    <div class="option-group">
+      <button class="button" onclick="game.flipOrientation()">Flip orientation</button>
+    </div>
+  </div>
+  <footer style="align-self: center; font-size: 1em">
+    Site by <a style="color: inherit" href="https://github.com/NikitaGerkules">Nikita Gusakov</a>
+  </footer>
 </div>
 
 <div id="overlay" class="overlay"></div>
