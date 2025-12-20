@@ -32,7 +32,7 @@ class ChessGame {
         else this.changeGameStatus();
 
         if (startPosition !== 'start') this.game.load(startPosition)
-        else if(gameId === null) this.gameStartedToDB(); //save new game info to database
+        else if (gameId === null) this.gameStartedToDB(); //save new game info to database
 
         if (botGame) this.setupBot();
 
@@ -223,7 +223,7 @@ class ChessGame {
             else this.gameEndedToDB('win');
         }
         //if game is going
-        if(this.botGame && this.botLevel<3) return true; //bot moves too fast to change colors
+        if (this.botGame && this.botLevel < 3) return true; //bot moves too fast to change colors
         else if (this.game.turn() === "w") {
             statusElem.innerHTML = "Game in progress<br>White to move";
             document.getElementById("white-card").style.outline = "rgba(15, 231, 80, 1) solid 4px";
@@ -298,7 +298,7 @@ class ChessGame {
             this.drawPossibleMoves(this.squareSelected);
         }
 
-        if(this.lastMove){
+        if (this.lastMove) {
             circleID = this.board.addCircle({
                 color: '#94c258ff',
                 square: this.lastMove[0],
@@ -467,6 +467,10 @@ class ChessGame {
         if (data.success) {
             console.log('Game created with ID:', data.game_id);
             this.gameId = data.game_id;
+            let newUrl = window.location.origin + window.location.pathname
+            if(this.botGame) newUrl += `?color=${this.playerColor}&botLvl=${this.botLevel}&id=${this.gameId}`
+            else newUrl += `?id=${this.gameId}`;
+            window.history.replaceState({}, '', newUrl);
             return data.game_id;
         } else {
             console.error('Failed to create game:', data.error);
@@ -476,8 +480,8 @@ class ChessGame {
 
     async saveMoveToDB(move) {
         if (!DJANGO_INFO.isAuthenticated) return false;
-        let moveNumber = this.game.moveNumber()*2;
-        if (this.game.turn()==='w') moveNumber -= 1;
+        let moveNumber = this.game.moveNumber() * 2;
+        if (this.game.turn() === 'w') moveNumber -= 1;
         console.log(this.game.moveNumber());
         const response = await fetch('/api/save-move/', {
             method: 'POST',

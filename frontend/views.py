@@ -33,7 +33,7 @@ def history_game_page(request):
     return render(request, 'frontend/pages/history-game-page.html')
 
 def register_view(request):
-    if request.method == 'POST':
+    if request.method == 'POST': 
         username = request.POST['username']
         email = request.POST['email']
         password = request.POST['password']
@@ -54,7 +54,7 @@ def register_view(request):
         )
         
         login(request, user)
-        messages.success(request, 'Rgistered successfully!')
+        messages.success(request, 'Registered successfully!')
         return redirect('index')
     
     return render(request, 'frontend/pages/auth_pages/register-page.html')
@@ -164,7 +164,7 @@ def end_game(request):
     
     return JsonResponse({'error': 'Invalid method'}, status=400)
         
-def add_completed_puzzle(request):
+def add_completed_puzzle(request): #saves puzzle as completed for current user
     if not request.user.is_authenticated:
         return JsonResponse({'error': 'Not authenticated'}, status=401)
     
@@ -199,7 +199,7 @@ def add_completed_puzzle(request):
     
     return JsonResponse({'error': 'Invalid method'}, status=400)
 
-def get_completed_puzzles(request):
+def get_completed_puzzles(request): #returns puzzles coompleted by this user
     if not request.user.is_authenticated:
         return JsonResponse({'error': 'Not authenticated'}, status=401)
     
@@ -235,11 +235,9 @@ def get_user_games(request):
                     'id': game.id,
                     'game_number': game.game_number,
                     'game_type': game.game_type,
-                    # 'game_type_display': game.get_game_type_display(),
                     'bot_level': game.bot_level,
                     'user_color': game.user_color,
                     'game_status': game.game_status,
-                    # 'game_status_display': game.get_game_status_display(),
                     'game_start_datetime': game.game_start_datetime.isoformat(),
                     'formatted_date': game.game_start_datetime.strftime('%Y-%m-%d %H:%M'),
                 })
@@ -255,7 +253,7 @@ def get_user_games(request):
     
     return JsonResponse({'error': 'Invalid method'}, status=400)
 
-def get_game_moves(request, game_id):
+def get_game_moves(request, game_id): #returns all moves from certain game
     if request.method == 'GET':
         try:
             moves = GameMoves.objects.filter(game_id=game_id).order_by('move_number')
