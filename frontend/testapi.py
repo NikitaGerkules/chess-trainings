@@ -15,7 +15,7 @@ class ApiViewsTestCase(TestCase):
 
     def test_create_game_success(self):
         response = self.client.post(
-            reverse('create_game'),  # ✓ правильно
+            reverse('create_game'), 
             json.dumps({
                 'game_type': 'bot',
                 'bot_level': 3,
@@ -34,7 +34,7 @@ class ApiViewsTestCase(TestCase):
             game_status='in progress'
         )
         response = self.client.post(
-            reverse('save_move'),  # ✓ правильно
+            reverse('save_move'),  
             json.dumps({
                 'game_id': game.id,
                 'move_number': 1,
@@ -54,7 +54,7 @@ class ApiViewsTestCase(TestCase):
             game_status='in progress'
         )
         response = self.client.post(
-            reverse('end_game'),  # ✓ правильно
+            reverse('end_game'), 
             json.dumps({
                 'game_id': game.id,
                 'game_status': 'win'
@@ -67,7 +67,7 @@ class ApiViewsTestCase(TestCase):
 
     def test_add_completed_puzzle_success(self):
         response = self.client.post(
-            reverse('add_puzzle'),  # ← ИСПРАВЛЕНО: было 'add_completed_puzzle'
+            reverse('add_puzzle'),  
             json.dumps({
                 'puzzle_number': 1
             }),
@@ -82,7 +82,7 @@ class ApiViewsTestCase(TestCase):
             puzzle_number=1
         )
         response = self.client.post(
-            reverse('add_puzzle'),  # ← ИСПРАВЛЕНО: было 'add_completed_puzzle'
+            reverse('add_puzzle'), 
             json.dumps({
                 'puzzle_number': 1
             }),
@@ -102,7 +102,7 @@ class ApiViewsTestCase(TestCase):
             puzzle_number=2
         )
         response = self.client.get(
-            reverse('get_puzzles')  # ← ИСПРАВЛЕНО: было 'get_completed_puzzles'
+            reverse('get_puzzles') 
         )
         self.assertEqual(response.status_code, 200)
         data = response.json()
@@ -123,7 +123,7 @@ class ApiViewsTestCase(TestCase):
             bot_level=2
         )
         response = self.client.get(
-            reverse('get_user_games')  # ✓ правильно
+            reverse('get_user_games') 
         )
         self.assertEqual(response.status_code, 200)
         data = response.json()
@@ -143,7 +143,7 @@ class ApiViewsTestCase(TestCase):
             move_notation='e4'
         )
         response = self.client.get(
-            reverse('get_game_moves', args=[game.id])  # ✓ правильно
+            reverse('get_game_moves', args=[game.id]) 
         )
         self.assertEqual(response.status_code, 200)
         data = response.json()
