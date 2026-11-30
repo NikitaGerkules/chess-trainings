@@ -25,8 +25,6 @@ class ChessGame {
             onMouseupSquare: (src) => this.onMouseupSquare(src)
         });
 
-        if (botGame) this.setupBot();
-
         if (this.playerColor === 'b') {
             this.flipOrientation();
             this.changeGameStatus();
@@ -34,7 +32,9 @@ class ChessGame {
         else this.changeGameStatus();
 
         if (startPosition !== 'start') this.game.load(startPosition)
-        else if(gameId === null) this.gameStartedToDB(); //save new game info to database
+        else if (gameId === null) this.gameStartedToDB(); //save new game info to database
+
+        if (botGame) this.setupBot();
 
         document.getElementById('board').addEventListener('touchend', (e) => { //for onMouseupEvent to work on mobile
             // console.log('ended');
@@ -107,7 +107,7 @@ class ChessGame {
             document.getElementById('white_player_rating').innerText = `lvl. ${this.botLevel}`;
         }
 
-        if (this.playerColor === 'b') {
+        if (this.playerColor === 'b' && this.game.turn() != this.playerColor) {
             this.makeBotMove(this.game.fen());
         }
     }
@@ -226,7 +226,7 @@ class ChessGame {
             else this.gameEndedToDB('win');
         }
         //if game is going
-        if(this.botGame && this.botLevel<3) return true; //bot moves too fast to change colors
+        if (this.botGame && this.botLevel < 3) return true; //bot moves too fast to change colors
         else if (this.game.turn() === "w") {
             statusElem.innerHTML = "Game in progress<br>White to move";
             document.getElementById("white-card").style.outline = "rgba(15, 231, 80, 1) solid 4px";
@@ -422,9 +422,8 @@ class ChessGame {
     }
 
     onMouseupSquare(src) {
-        // console.log('triggered');
+        console.log(this.squareSelected, this.draggingNow);
         if (this.squareSelected && !this.draggingNow) {
-
             const legalMoves = this.game.moves({ square: this.squareSelected, verbose: true });
 
             let piece = this.game.get(this.squareSelected).color + this.game.get(this.squareSelected).type;
@@ -478,6 +477,10 @@ class ChessGame {
         if (data.success) {
             console.log('Game created with ID:', data.game_id);
             this.gameId = data.game_id;
+            let newUrl = window.location.origin + window.location.pathname
+            if(this.botGame) newUrl += `?color=${this.playerColor}&botLvl=${this.botLevel}&id=${this.gameId}`
+            else newUrl += `?id=${this.gameId}`;
+            window.history.replaceState({}, '', newUrl);
             return data.game_id;
         } else {
             console.error('Failed to create game:', data.error);
@@ -487,7 +490,9 @@ class ChessGame {
 
     async saveMoveToDB(move) {
         if (!DJANGO_INFO.isAuthenticated) return false;
-
+        let moveNumber = this.game.moveNumber() * 2;
+        if (this.game.turn() === 'w') moveNumber -= 1;
+        console.log(this.game.moveNumber());
         const response = await fetch('/api/save-move/', {
             method: 'POST',
             headers: {
@@ -496,7 +501,7 @@ class ChessGame {
             },
             body: JSON.stringify({
                 game_id: this.gameId,
-                move_number: this.game.moveNumber() + this.game.turn(),
+                move_number: moveNumber,
                 game_position: this.game.fen(),
                 move_notation: move
             })

@@ -1,0 +1,20 @@
+{% extends "frontend/components/base-chessboard.html" %}
+{% load static %}
+
+{% block title%} Game from history {% endblock %}
+
+{% block header %}Previous Game{% endblock %}
+
+{% block right_sidebar%}
+<div id="game-status" class="right-sidebar-item" style="display: none">
+    Game ended.
+</div>
+<div class="right-sidebar-item">
+    Use arrows to change moves.
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/historyGameClass.js' %}"></script>
+<script src="{% static 'js/history-chessboard.js' %}"></script>
+{% endblock  %}

@@ -4,7 +4,7 @@ from django.contrib.auth import login, authenticate, logout
 from django.contrib import messages
 from django.http import JsonResponse
 import json
-from .models import Games, GameMoves
+from .models import Games, GameMoves, CompletedPuzzles
 
 # Create your views here.
 
@@ -29,8 +29,11 @@ def puzzle_game_page(request):
 def history_page(request):
     return render(request, 'frontend/pages/history-page.html')
 
+def history_game_page(request):
+    return render(request, 'frontend/pages/history-game-page.html')
+
 def register_view(request):
-    if request.method == 'POST':
+    if request.method == 'POST': 
         username = request.POST['username']
         email = request.POST['email']
         password = request.POST['password']
@@ -51,7 +54,7 @@ def register_view(request):
         )
         
         login(request, user)
-        messages.success(request, 'Rgistered successfully!')
+        messages.success(request, 'Registered successfully!')
         return redirect('index')
     
     return render(request, 'frontend/pages/auth_pages/register-page.html')
@@ -161,3 +164,115 @@ def end_game(request):
     
     return JsonResponse({'error': 'Invalid method'}, status=400)
         
+def add_completed_puzzle(request): #saves puzzle as completed for current user
+    if not request.user.is_authenticated:
+        return JsonResponse({'error': 'Not authenticated'}, status=401)
+    
+    if request.method == 'POST':
+        try:
+            data = json.loads(request.body)
+            puzzle_number = data.get('puzzle_number')
+            
+            if not puzzle_number:
+                return JsonResponse({'error': 'puzzle_number is required'}, status=400)
+            
+            existing = CompletedPuzzles.objects.filter(
+                user=request.user,
+                puzzle_number=puzzle_number
+            ).first()
+            
+            if existing:
+                return JsonResponse({
+                    'success': True, 
+                    'created': False,
+                    'message': 'Puzzle already completed'
+                })
+            
+            puzzle = CompletedPuzzles.objects.create(
+                    user=request.user,
+                    puzzle_number=puzzle_number,
+            )
+            return JsonResponse({'success': True, 'created': True})
+            
+        except Exception as e:
+            return JsonResponse({'error': str(e)}, status=400)
+    
+    return JsonResponse({'error': 'Invalid method'}, status=400)
+
+def get_completed_puzzles(request): #returns puzzles coompleted by this user
+    if not request.user.is_authenticated:
+        return JsonResponse({'error': 'Not authenticated'}, status=401)
+    
+    if request.method == 'GET':
+        try:
+            puzzles = CompletedPuzzles.objects.filter(user=request.user).order_by('-completed_datetime')
+            
+            puzzles_list = []
+            for puzzle in puzzles:
+                puzzles_list.append({
+                    'puzzle_number': puzzle.puzzle_number,
+                    'completed_datetime': puzzle.completed_datetime.isoformat()
+                })
+            
+            return JsonResponse({'puzzles': puzzles_list, 'count': len(puzzles_list)})
+            
+        except Exception as e:
+            return JsonResponse({'error': str(e)}, status=400)
+    
+    return JsonResponse({'error': 'Invalid method'}, status=400)
+
+def get_user_games(request):
+    if not request.user.is_authenticated:
+        return JsonResponse({'error': 'Not authenticated'}, status=401)
+    
+    if request.method == 'GET':
+        try:
+            games = Games.objects.filter(user=request.user).order_by('-game_start_datetime')
+            
+            games_list = []
+            for game in games:
+                games_list.append({
+                    'id': game.id,
+                    'game_number': game.game_number,
+                    'game_type': game.game_type,
+                    'bot_level': game.bot_level,
+                    'user_color': game.user_color,
+                    'game_status': game.game_status,
+                    'game_start_datetime': game.game_start_datetime.isoformat(),
+                    'formatted_date': game.game_start_datetime.strftime('%Y-%m-%d %H:%M'),
+                })
+            
+            return JsonResponse({
+                'success': True,
+                'games': games_list,
+                'count': len(games_list)
+            })
+            
+        except Exception as e:
+            return JsonResponse({'error': str(e)}, status=400)
+    
+    return JsonResponse({'error': 'Invalid method'}, status=400)
+
+def get_game_moves(request, game_id): #returns all moves from certain game
+    if request.method == 'GET':
+        try:
+            moves = GameMoves.objects.filter(game_id=game_id).order_by('move_number')
+            
+            moves_list = []
+            for move in moves:
+                moves_list.append({
+                    'move_number': move.move_number,
+                    'notation': move.move_notation,
+                    'position': move.game_position,
+                    'datetime': move.move_datetime.isoformat(),
+                })
+            
+            return JsonResponse({
+                'moves': moves_list,
+                'count': len(moves_list)
+            })
+            
+        except Exception as e:
+            return JsonResponse({'error': str(e)}, status=400)
+    
+    return JsonResponse({'error': 'Invalid method'}, status=400)

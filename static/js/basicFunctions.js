@@ -1,4 +1,4 @@
-let darkModeSwitch = document.getElementById('darkMode'); //must be on all pages
+let darkModeSwitch = document.getElementById('darkMode'); //must be on all pages, activates dark mode switch
 
 if (localStorage.getItem('theme') === 'dark') {
     toggleDarkTheme(true);

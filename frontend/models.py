@@ -23,20 +23,20 @@ class Games(models.Model):
     ]
     game_status = models.CharField(max_length=20, choices=GAME_STATUSES)
     
-    class Meta:
+    class Meta: 
         unique_together = ['user', 'game_number']
 
 class GameMoves(models.Model):
     game = models.ForeignKey(Games, on_delete=models.CASCADE)
-    move_number = models.CharField(max_length=5)
+    move_number = models.IntegerField()
     game_position = models.CharField(max_length=100)
     move_notation = models.CharField(max_length=10)
     move_datetime = models.DateTimeField(auto_now_add=True)
 
 class CompletedPuzzles(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE)
-    puzzle_id = models.CharField(max_length=50)
+    puzzle_number = models.PositiveIntegerField(default=-1)
     completed_datetime = models.DateTimeField(auto_now_add=True)
     
     class Meta:
-        unique_together = ['user', 'puzzle_id']
+        unique_together = ['user', 'puzzle_number']
