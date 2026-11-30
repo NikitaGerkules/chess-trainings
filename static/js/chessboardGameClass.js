@@ -113,34 +113,36 @@ class ChessGame {
     }
 
     onDragStart(src) {
-        // console.log('onDragStart - src:', src);
+    this.board.clearCircles();
 
-        this.board.clearCircles();
-        this.draggingNow = true;
-        this.drawRequiredMoves();
-
-        if (this.squareSelected) { //chessboard library problem, manual fix
-            const legalMoves = this.game.moves({ square: this.squareSelected, verbose: true });
-            for (const move of legalMoves) {
-                if (move.to === src.square) {
-                    this.board.clearCircles();
-                    this.onMouseupSquare({ square: src.square });
-                    return false;
-                }
+    // click-to-capture: a piece is selected and the clicked square is a legal target
+    if (this.squareSelected) {
+        const legalMoves = this.game.moves({ square: this.squareSelected, verbose: true });
+        for (const move of legalMoves) {
+            if (move.to === src.square) {
+                this.draggingNow = false; // make sure onMouseupSquare isn't blocked
+                this.onMouseupSquare({ square: src.square });
+                return false;
             }
         }
+    }
 
-        if (this.game.isGameOver()) return false; //no dragging after game ends
+    if (
+        this.game.isGameOver() ||
+        (this.botGame && this.game.turn() != this.playerColor) ||
+        this.game.turn() != src.piece[0]
+    ) {
+        this.draggingNow = false;
+        this.drawRequiredMoves();
+        return false;
+    }
 
-        if (this.botGame && this.game.turn() != this.playerColor) { //doesn't allow player to drag piecies while bot is thinking
-            return false;
-        }
+    // drag really starts
+    this.draggingNow = true;
+    this.drawRequiredMoves();
+    this.drawPossibleMoves(src.square);
 
-        if (this.game.turn() != src.piece[0]) return false; //doesn't allow wrong player to move;
-
-        this.drawPossibleMoves(src.square);
-
-        return true;
+    return true;
     }
 
     onDrop(src) {
@@ -196,7 +198,7 @@ class ChessGame {
         }
         catch (error) {
             // console.log("illegal:", source, target, promotionPiece);
-            this.drawRequiredMoves(); //draws already existing
+            this.drawRequiredMoves(); //draws already existing moves
             return false;
         }
         this.board.position(this.game.fen());
@@ -245,8 +247,10 @@ class ChessGame {
     drawPossibleMoves(fromSquare) {
         const legalMoves = this.game.moves({ square: fromSquare, verbose: true });
 
+        let circleID; 
+
         if (legalMoves.length === 0) {
-            let circleID = this.board.addCircle({
+            circleID = this.board.addCircle({
                 color: 'red',
                 square: fromSquare,
                 opacity: 0.2,
@@ -255,12 +259,16 @@ class ChessGame {
             document.getElementById(circleID).style.pointerEvents = 'none';
             return false;
         };
-
+        
         legalMoves.forEach(move => {
             if (move.captured) {
-                this.board.addCircle(move.to, '#c24c4c')
+                circleID = this.board.addCircle(move.to, '#c24c4c');
+                document.getElementById(circleID).style.pointerEvents = 'none';
             }
-            else this.board.addCircle({ square: move.to, opacity: 0.6 });
+            else {
+                circleID = this.board.addCircle({ square: move.to, opacity: 0.6 });
+                document.getElementById(circleID).style.pointerEvents = 'none';
+            }
         });
     }
 
@@ -288,6 +296,23 @@ class ChessGame {
             document.getElementById(circleID).style.pointerEvents = 'none';
         }
 
+        if(this.lastMove){
+            circleID = this.board.addCircle({
+                color: '#d4a052',
+                square: this.lastMove[0],
+                opacity: 0.2,
+                size: 'large'
+            });
+            document.getElementById(circleID).style.pointerEvents = 'none';
+            circleID = this.board.addCircle({
+                color: '#d4a052',
+                square: this.lastMove[1],
+                opacity: 0.2,
+                size: 'large'
+            });
+            document.getElementById(circleID).style.pointerEvents = 'none';
+        }
+
         if (this.squareSelected && !this.draggingNow) { //false or selected square
             circleID = this.board.addCircle({
                 color: 'green',
@@ -298,23 +323,7 @@ class ChessGame {
             document.getElementById(circleID).style.pointerEvents = 'none';
             this.drawPossibleMoves(this.squareSelected);
         }
-
-        if(this.lastMove){
-            circleID = this.board.addCircle({
-                color: '#bbbd62ff',
-                square: this.lastMove[0],
-                opacity: 0.2,
-                size: 'large'
-            });
-            document.getElementById(circleID).style.pointerEvents = 'none';
-            circleID = this.board.addCircle({
-                color: '#bbbd62ff',
-                square: this.lastMove[1],
-                opacity: 0.2,
-                size: 'large'
-            });
-            document.getElementById(circleID).style.pointerEvents = 'none';
-        }
+        
     }
 
     createColumnOverlay(backgroundColor, textColor, text) {  //overlay over the board
