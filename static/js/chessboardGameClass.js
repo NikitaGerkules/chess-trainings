@@ -1,13 +1,10 @@
 class ChessGame {
 
-    constructor(botGame = false, playerColor = "w", botLevel = null, startPosition = 'start', gameId = null) {
+    // CHANGED: no botGame / botLevel params anymore
+    constructor(playerColor = "w", startPosition = 'start', gameId = null) {
 
         this.startPosition = startPosition;
         this.playerColor = playerColor;
-        this.botGame = botGame;
-        this.botLevel = botLevel;
-        this.botElo = BOT_ELO_FOR_LVL[botLevel - 1];
-        this.botDepth = BOT_DEPTHS_FOR_LVL[botLevel - 1];
         this.draggingNow = false;
         this.squareSelected = false;
         this.lastMove = null;
@@ -32,9 +29,7 @@ class ChessGame {
         else this.changeGameStatus();
 
         if (startPosition !== 'start') this.game.load(startPosition)
-        else if (gameId === null) this.gameStartedToDB(); //save new game info to database
-
-        if (botGame) this.setupBot();
+        else if (gameId === null) queueMicrotask(() => this.gameStartedToDB()); //save new game info to database
 
         document.getElementById('board').addEventListener('touchend', (e) => { //for onMouseupEvent to work on mobile
             // console.log('ended');
@@ -55,94 +50,49 @@ class ChessGame {
         }, { passive: false, capture: true });
     }
 
-    setupBot() {
-        this.stockfish = new Worker('/static/js/stockfish-17.1-asm-341ff22.js');
+    // ---------- hooks (do nothing here, BotGame overrides them) ----------
 
-        this.stockfish.onmessage = (event) => {
-            const message = event.data.split(' ');
-            // console.log(message);
+    isBotTurn() { return false; } 
 
-            if (message[0] === "uciok") {
-                this.stockfish.postMessage("setoption name UCI_LimitStrength value true");
-                this.stockfish.postMessage(`setoption name UCI_Elo value ${this.botElo}`);
-                this.stockfish.postMessage("isready");
-            }
+    onUserMoveMade() { } 
 
-            if (message[0] === "readyok") { //just to ensure stokifsh was loaded properly
-                console.log(message[0]);
-            }
+    getNewGameData() { return { game_type: 'local' }; } 
 
+    getGameUrlQuery() { return `?id=${this.gameId}`; } 
 
-
-            if (message[0] === 'bestmove') { //makes best move after this call
-                // console.log("log:", event.data);
-                let fromSquare = message[1][0] + message[1][1];
-                let targetSquare = message[1][2] + message[1][3];
-                let promotionPiece = 'q';
-                if (message[1].length === 5) {
-                    promotionPiece = message[1][4];
-                }
-                //console.log("result:", fromSquare, targetSquare, promotionPiece);
-                this.tryMakeMove(fromSquare, targetSquare, promotionPiece) //makes best move(always valid)
-                this.saveMoveToDB(fromSquare + targetSquare + promotionPiece);
-                this.board.clearCircles();
-                this.drawRequiredMoves();
-                this.changeGameStatus();
-            }
-        };
-
-        this.stockfish.postMessage("uci");//to check finally
-
-        document.getElementById('game-status').style.display = 'none';
-        const whiteName = document.getElementById('white_player_name');
-        const blackName = document.getElementById('black_player_name');
-        if (this.playerColor === 'w') {
-            whiteName.innerText = DJANGO_INFO.username;
-            blackName.innerText = 'Chess Bot';
-            document.getElementById('black_player_rating').innerText = `lvl. ${this.botLevel}`;
-        }
-        else {
-            blackName.innerText = DJANGO_INFO.username;
-            whiteName.innerText = 'Chess Bot';
-            document.getElementById('white_player_rating').innerText = `lvl. ${this.botLevel}`;
-        }
-
-        if (this.playerColor === 'b' && this.game.turn() != this.playerColor) {
-            this.makeBotMove(this.game.fen());
-        }
-    }
+    // ---------------------------------------------------------------------
 
     onDragStart(src) {
-    this.board.clearCircles();
+        this.board.clearCircles();
 
-    // click-to-capture: a piece is selected and the clicked square is a legal target
-    if (this.squareSelected) {
-        const legalMoves = this.game.moves({ square: this.squareSelected, verbose: true });
-        for (const move of legalMoves) {
-            if (move.to === src.square) {
-                this.draggingNow = false; // make sure onMouseupSquare isn't blocked
-                this.onMouseupSquare({ square: src.square });
-                return false;
+        // click-to-capture: a piece is selected and the clicked square is a legal target
+        if (this.squareSelected) {
+            const legalMoves = this.game.moves({ square: this.squareSelected, verbose: true });
+            for (const move of legalMoves) {
+                if (move.to === src.square) {
+                    this.draggingNow = false; // make sure onMouseupSquare isn't blocked
+                    this.onMouseupSquare({ square: src.square });
+                    return false;
+                }
             }
         }
-    }
 
-    if (
-        this.game.isGameOver() ||
-        (this.botGame && this.game.turn() != this.playerColor) ||
-        this.game.turn() != src.piece[0]
-    ) {
-        this.draggingNow = false;
+        if (
+            this.game.isGameOver() ||
+            this.isBotTurn() || 
+            this.game.turn() != src.piece[0]
+        ) {
+            this.draggingNow = false;
+            this.drawRequiredMoves();
+            return false;
+        }
+
+        // drag really starts
+        this.draggingNow = true;
         this.drawRequiredMoves();
-        return false;
-    }
+        this.drawPossibleMoves(src.square);
 
-    // drag really starts
-    this.draggingNow = true;
-    this.drawRequiredMoves();
-    this.drawPossibleMoves(src.square);
-
-    return true;
+        return true;
     }
 
     onDrop(src) {
@@ -181,7 +131,8 @@ class ChessGame {
             console.log("promotion dialog triggered");
             return 'snapback';
         }
-        if (this.botGame && !(this.game.isCheckmate())) this.makeBotMove(this.game.fen())
+
+        this.onUserMoveMade(); // CHANGED (was: if (this.botGame && !isCheckmate) this.makeBotMove(...))
 
         this.saveMoveToDB(fromSquare + targetSquare + 'q'); //save if everything ok and move was made
 
@@ -226,8 +177,14 @@ class ChessGame {
             else this.gameEndedToDB('win');
         }
         //if game is going
-        if (this.botGame && this.botLevel < 3) return true; //bot moves too fast to change colors
-        else if (this.game.turn() === "w") {
+        this.updateTurnIndicator(); // CHANGED: moved to its own method so BotGame can override it
+    }
+
+    // NEW: "whose turn" text + green outline (was the second half of changeGameStatus)
+    updateTurnIndicator() {
+        const statusElem = document.getElementById("game-status");
+
+        if (this.game.turn() === "w") {
             statusElem.innerHTML = "Game in progress<br>White to move";
             document.getElementById("white-card").style.outline = "rgba(15, 231, 80, 1) solid 4px";
             document.getElementById("black-card").style.outline = "";
@@ -239,15 +196,10 @@ class ChessGame {
         }
     }
 
-    makeBotMove(fen) {
-        this.stockfish.postMessage(`position fen ${fen}`);
-        this.stockfish.postMessage(`go depth ${this.botDepth}`);
-    }
-
     drawPossibleMoves(fromSquare) {
         const legalMoves = this.game.moves({ square: fromSquare, verbose: true });
 
-        let circleID; 
+        let circleID;
 
         if (legalMoves.length === 0) {
             circleID = this.board.addCircle({
@@ -259,7 +211,7 @@ class ChessGame {
             document.getElementById(circleID).style.pointerEvents = 'none';
             return false;
         };
-        
+
         legalMoves.forEach(move => {
             if (move.captured) {
                 circleID = this.board.addCircle(move.to, '#c24c4c');
@@ -296,7 +248,7 @@ class ChessGame {
             document.getElementById(circleID).style.pointerEvents = 'none';
         }
 
-        if(this.lastMove){
+        if (this.lastMove) {
             circleID = this.board.addCircle({
                 color: '#d4a052',
                 square: this.lastMove[0],
@@ -323,7 +275,7 @@ class ChessGame {
             document.getElementById(circleID).style.pointerEvents = 'none';
             this.drawPossibleMoves(this.squareSelected);
         }
-        
+
     }
 
     createColumnOverlay(backgroundColor, textColor, text) {  //overlay over the board
@@ -372,7 +324,7 @@ class ChessGame {
 
                 this.changeGameStatus(piece[0]);
 
-                if (this.botGame && !this.game.isCheckmate()) this.makeBotMove(this.game.fen());
+                this.onUserMoveMade(); // CHANGED (was: if (this.botGame && !isCheckmate) this.makeBotMove(...))
             });
         });
     }
@@ -398,10 +350,12 @@ class ChessGame {
     }
 
     onMouseenterSquare(src) {
+        this.drawRequiredMoves();
+
         if (this.draggingNow) return false;
         if (this.squareSelected) return false;
 
-        if ((this.playerColor != this.game.turn()) && this.botGame) return false;
+        if (this.isBotTurn()) return false; // CHANGED (was: (this.playerColor != this.game.turn()) && this.botGame)
 
         if (this.game.moves({ square: src.square, verbose: true }).length != 0) {
             this.drawPossibleMoves(src.square);
@@ -409,7 +363,6 @@ class ChessGame {
                 document.getElementById('board').style.cursor = 'pointer';
             }
         }
-        this.drawRequiredMoves();
     }
 
     onMouseleaveSquare() {
@@ -445,41 +398,21 @@ class ChessGame {
     async gameStartedToDB() {
         if (!DJANGO_INFO.isAuthenticated) return false;
 
-        let response;
-        if (this.botGame) {
-            response = await fetch('/api/create-game/', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRFToken': getCSRFToken()
-                },
-                body: JSON.stringify({
-                    game_type: 'bot',
-                    bot_level: this.botLevel,
-                    user_color: this.playerColor
-                })
-            });
-        }
-        else {
-            response = await fetch('/api/create-game/', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRFToken': getCSRFToken()
-                },
-                body: JSON.stringify({
-                    game_type: 'local'
-                })
-            });
-        }
+        // CHANGED: body and url come from hooks, so no botGame if/else here
+        const response = await fetch('/api/create-game/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCSRFToken()
+            },
+            body: JSON.stringify(this.getNewGameData())
+        });
 
         const data = await response.json();
         if (data.success) {
             console.log('Game created with ID:', data.game_id);
             this.gameId = data.game_id;
-            let newUrl = window.location.origin + window.location.pathname
-            if(this.botGame) newUrl += `?color=${this.playerColor}&botLvl=${this.botLevel}&id=${this.gameId}`
-            else newUrl += `?id=${this.gameId}`;
+            const newUrl = window.location.origin + window.location.pathname + this.getGameUrlQuery();
             window.history.replaceState({}, '', newUrl);
             return data.game_id;
         } else {
@@ -538,7 +471,3 @@ class ChessGame {
         }
     }
 }
-
-const BOT_DEPTHS_FOR_LVL = [1, 3, 7, 9, 12, 17]
-
-const BOT_ELO_FOR_LVL = [1320, 1450, 1600, 1900, 2500, 2700]

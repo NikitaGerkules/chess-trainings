@@ -1,7 +1,7 @@
 class PuzzleGame extends ChessGame {
     constructor(startPos, solutionSequence, puzzleNumber) {
         let playerColor = startPos.split(' ')[1];
-        super(false, playerColor, 2, startPos);
+        super(playerColor, startPos);
         this.currentMove = 0;
         this.solutionSequence = solutionSequence;
         this.puzzleNumber = puzzleNumber;

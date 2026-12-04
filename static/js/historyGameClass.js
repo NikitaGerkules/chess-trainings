@@ -1,9 +1,22 @@
 class HistoryGame extends ChessGame {
-    constructor(moves, gameType, playercolor, botLevel = null) {
-        let botGame;
-        if (gameType == 'local') botGame = false
-        else botGame = true;
-        super(botGame, playerColol, botLevel);
+    constructor(moves, gameType, playerColor, botLevel = null) {
+        super(playerColor);
+
+        if (gameType !== 'local') { // bot game: only show names, no engine needed
+            const whiteName = document.getElementById('white_player_name');
+            const blackName = document.getElementById('black_player_name');
+            if (playerColol === 'w') {
+                whiteName.innerText = DJANGO_INFO.username;
+                blackName.innerText = 'Chess Bot';
+                document.getElementById('black_player_rating').innerText = `lvl. ${botLevel}`;
+            }
+            else {
+                blackName.innerText = DJANGO_INFO.username;
+                whiteName.innerText = 'Chess Bot';
+                document.getElementById('white_player_rating').innerText = `lvl. ${botLevel}`;
+            }
+        }
+
         this.currentMove = 0;
         this.moves = moves;
         document.addEventListener('keydown', (event) => {

@@ -8,7 +8,7 @@ if(gameID){
     createGame();
 }
 else{
-    game = new ChessGame(false, 'w', 1);
+    game = new ChessGame();
 }
 
 
@@ -17,7 +17,7 @@ async function createGame() {
     const data = await response.json();
     console.log(data);
     if (data && data.count>0) {
-            game = new ChessGame(false, 'w', 1, startPosition = data.moves[data.count - 1].position, gameId = gameID);
+            game = new ChessGame('w', startPosition = data.moves[data.count - 1].position, gameId = gameID);
     }
-    else { game = new ChessGame(false, 'w', 1)}
+    else { game = new ChessGame()}
 }
