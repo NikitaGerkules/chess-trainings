@@ -21,23 +21,41 @@
   --mainsize: clamp(470px, 75vh, 60vw);
   --shadow: rgba(0, 0, 0, 0.1);
   --shadow-dark: rgba(0, 0, 0, 0.2);
+  --brown-glow: hsla(27, 36%, 55%, 0.28); /* NEW: soft brown halo for focus states */
 }
 
 body {
   font-family: "Domine", 'Times New Roman', Times, serif;
   font-weight: 500;
   font-size: calc(var(--mainsize)*0.035);
+  color: var(--dark-most);
   background-color: var(--light-least);
+  /* NEW: faint warm glow at the top of the page */
+  background-image: radial-gradient(1200px 600px at 50% -10%, hsla(37, 66%, 83%, 0.35), transparent 70%);
+  background-repeat: no-repeat;
   margin: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.3s ease, color 0.3s ease;
 }
 
 body.dark-theme {
-  background: var(--dark-most);
+  background-color: var(--dark-most);
+  background-image: radial-gradient(1200px 600px at 50% -10%, hsla(26, 36%, 36%, 0.22), transparent 70%);
   color: var(--light-most);
+}
+
+::selection {
+  background: var(--brown-light);
+  color: var(--brown-darkest);
+}
+
+:focus-visible {
+  outline: 2px solid var(--brown);
+  outline-offset: 2px;
 }
 
 footer {
@@ -62,6 +80,7 @@ footer {
   position: relative;
   cursor: pointer;
   vertical-align: middle;
+  transition: background 0.25s ease;
 }
 
 .toggle input[type="checkbox"]::before {
@@ -74,6 +93,7 @@ footer {
   top: 2px;
   left: 2px;
   transition: 0.3s;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
 }
 
 .toggle input[type="checkbox"]:checked {
@@ -87,18 +107,20 @@ footer {
 .button {
   margin: 5px;
   font: inherit;
+  font-weight: 600;
   border: none;
-  border-radius: 8px;
+  border-radius: 10px;
   background-color: var(--brown-light);
   color: var(--dark-most);
   cursor: pointer;
   box-shadow: 0 2px 5px var(--shadow);
-  padding: 8px;
+  padding: 8px 14px;
+  transition: background-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .button:hover {
   background-color: var(--brown-light-accent);
-  box-shadow: 0 2px 6px var(--shadow-dark);
+  box-shadow: 0 4px 12px var(--shadow-dark);
 }
 
 body.dark-theme .button {
@@ -108,7 +130,7 @@ body.dark-theme .button {
 
 body.dark-theme .button:hover {
   background-color: var(--brown-dark-accent);
-  box-shadow: 0 2px 6px var(--shadow-dark);
+  box-shadow: 0 4px 12px var(--shadow-dark);
 }
 
 .pointer {
@@ -122,5 +144,12 @@ body.dark-theme .button:hover {
 @media (max-width: 768px){
   body{
     min-height: 90vh;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
   }
 }

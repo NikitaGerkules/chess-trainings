@@ -10,15 +10,16 @@
     display: none;
     width: 100%;
     justify-content: space-around;
-    gap: 5px;
+    gap: 8px;
     flex-wrap: wrap;
 }
 
 .color-button{
     font-size:inherit;
+    font-weight: 600;
     display: flex;
-    padding: 10px;
-    border-radius: 8px;
+    padding: 10px 14px;
+    border-radius: 10px;
     box-shadow: 0 5px 10px var(--shadow-dark);
     background-color: var(--grey);
     text-align: center;
@@ -26,10 +27,12 @@
     height: fit-content;
     cursor: pointer;
     z-index: 2;
+    transition: background-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .color-button:hover{
     background-color: var(--grey-dark);
+    box-shadow: 0 8px 16px var(--shadow-dark);
 }
 
 body.dark-theme .color-button{

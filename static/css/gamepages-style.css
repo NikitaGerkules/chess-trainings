@@ -31,14 +31,17 @@
 }
 
 .player-card {
-    border-radius: 15px;
+    border-radius: 14px;
+    border: 1px solid rgba(128, 128, 128, 0.3); /* NEW: keeps the white card visible on a light page */
     margin: 10px;
-    padding: 0.5em;
+    padding: 0.5em 0.9em;
     width: fit-content;
     box-shadow: 0 2px 5px var(--shadow);
     text-align: center;
     height: fit-content;
     font-size: 1.25em;
+    outline-offset: 3px; /* the green "your turn" outline is set from JS */
+    transition: outline-color 0.2s ease;
 }
 
 .bg-black {
@@ -63,16 +66,24 @@
 #board {
     width: 100%;
     margin: 0 0;
+    box-shadow: 0 10px 32px var(--shadow-dark);
 }
 
 .board-overlay {
     position: absolute;
     top: 44%;
-    border-radius: 8px;
-    padding: 10px 15px;
+    border-radius: 14px;
+    padding: 12px 20px;
     text-align: center;
     font-size: 2em;
-    box-shadow: 0 2px 5px var(--shadow);
+    font-weight: 700;
+    box-shadow: 0 12px 40px var(--shadow-dark);
+    animation: overlay-in 0.25s ease;
+}
+
+@keyframes overlay-in {
+    from { opacity: 0; transform: scale(0.96); }
+    to { opacity: 1; transform: none; }
 }
 
 .right-sidebar {
@@ -88,10 +99,11 @@
 .right-sidebar-item {
     background: var(--light-most);
     width: fit-content;
-    border-radius: 8px;
+    border-radius: 12px;
+    border-left: 4px solid var(--brown); /* NEW: brown accent */
     padding: 10px 15px;
     text-align: center;
-    box-shadow: 0 2px 5px var(--shadow);
+    box-shadow: 0 4px 14px var(--shadow);
     font-size: 1em;
 }
 

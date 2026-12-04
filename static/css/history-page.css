@@ -1,9 +1,9 @@
 .list{
-    padding: 20px;
+    padding: 16px;
     background-color: var(--light);
     margin-top: 110px;
-    border-radius: 8px;
-    box-shadow: 0 2px 10px var(--shadow);
+    border-radius: 18px;
+    box-shadow: 0 8px 28px var(--shadow-dark);
     min-width: 80vw;
 }
 
@@ -14,7 +14,27 @@ body.dark-theme .list{
 .item{
     min-width: 100%;
     display: flex;
-    justify-content: space-between;  
-    margin-bottom: 8px;
-    margin-top: 8px;
+    justify-content: space-between;
+    margin: 0 0 4px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    transition: background-color 0.15s ease;
+}
+
+/* NEW: game number in brown, row highlight on hover */
+.item > span:first-child{
+    font-weight: 700;
+    color: var(--brown-dark);
+}
+
+body.dark-theme .item > span:first-child{
+    color: var(--brown-light);
+}
+
+.item.pointer:hover{
+    background-color: var(--brown-light);
+}
+
+body.dark-theme .item.pointer:hover{
+    background-color: rgba(255, 255, 255, 0.08);
 }
