@@ -15,16 +15,16 @@
 
     <form method="POST">
       {% csrf_token %}
-      <label>Username:</label>
-      <input class="form-input" type="text" name="username" required />
+      <label for="id_username">Username:</label>
+      <input class="form-input" type="text" name="username" id="id_username" autocomplete="username" required />
 
-      <label>Email:</label>
-      <input class="form-input" type="text" name="email" required />
+      <label for="id_email">Email:</label>
+      <input class="form-input" type="email" name="email" id="id_email" autocomplete="email" required />
 
-      <label>Password:</label>
-      <input class="form-input" type="password" name="password" required />
-      <label>Confirm password:</label>
-      <input class="form-input" type="password" name="password2" required />
+      <label for="id_password">Password:</label>
+      <input class="form-input" type="password" name="password" id="id_password" autocomplete="new-password" required />
+      <label for="id_password2">Confirm password:</label>
+      <input class="form-input" type="password" name="password2" id="id_password2" autocomplete="new-password" required />
 
       <button class="button" type="submit">Register</button>
     </form>
@@ -33,10 +33,6 @@
       <div class="error">{{ message }}</div>
     {% endfor %}
   </div>
-
-  {% for message in messages %}
-    <p>{{ message }}</p>
-  {% endfor %}
 {% endblock %}
 
 {% block extra_js %}

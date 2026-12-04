@@ -11,17 +11,30 @@ body.dark-theme .list{
     background-color: var(--dark-least);
 }
 
+/* CHANGED: grid with fixed columns instead of flex + space-between,
+   so "Type:", "Your color:" and "Status:" line up exactly from row to row */
 .item{
     min-width: 100%;
-    display: flex;
-    justify-content: space-between;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.3fr 1.3fr;
+    gap: 12px;
     margin: 0 0 4px;
     padding: 12px 14px;
     border-radius: 10px;
     transition: background-color 0.15s ease;
 }
 
-/* NEW: game number in brown, row highlight on hover */
+.item > span:last-child{
+    text-align: right;
+}
+
+/* NEW: "No games found" / error message */
+.item.empty{
+    display: block;
+    text-align: center;
+}
+
+/* game number in brown, row highlight on hover */
 .item > span:first-child{
     font-weight: 700;
     color: var(--brown-dark);
@@ -37,4 +50,15 @@ body.dark-theme .item > span:first-child{
 
 body.dark-theme .item.pointer:hover{
     background-color: rgba(255, 255, 255, 0.08);
+}
+
+/* NEW: 2x2 on phones so nothing gets squeezed */
+@media (max-width: 768px){
+    .item{
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .item > span:last-child{
+        text-align: left;
+    }
 }

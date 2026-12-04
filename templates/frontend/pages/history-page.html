@@ -24,7 +24,7 @@
 
         if (!data.success || data.count === 0) {
           baseList.innerHTML = `
-                                    <div class="item">
+                                    <div class="item empty">
                                         No games found. Play a game to see your history here!
                                     </div>
                                 `
@@ -39,10 +39,14 @@
           const userColorText = game.user_color
     
           const gameStatus = game.game_status
-    
+          
+          const colorHTML = gameTypeText === 'local'
+              ? '<span></span>'
+              : `<span>Your color: ${userColorText}</span>`;
+
           gamesHTML += `      
                       <div class="item pointer" onclick="gameFromHistoryPage(${game.id}, '${gameTypeText}', ${game.bot_level}, '${userColorText}', '${gameStatus}')">
-                              <span>Game #${game.game_number}</span><span>Type: ${gameTypeText}</span><span>Your color:${userColorText}</span><span>Status: ${gameStatus}</span>
+                              <span>Game #${game.game_number}</span><span>Type: ${gameTypeText}</span>${colorHTML}<span>Status: ${gameStatus}</span>
                       </div>
                       `
         })
@@ -50,8 +54,8 @@
         baseList.innerHTML = gamesHTML
       } catch (error) {
         console.error('Error loading games:', error)
-        document.getElementById('gamesContainer').innerHTML = `
-                                <div class="no-games">
+        baseList.innerHTML = `
+                                <div class="item empty">
                                     Error loading games. Please try again later.
                                 </div>
                             `
@@ -61,7 +65,7 @@
 
     function gameFromHistoryPage(gameID, gameType, botLevel = null, playerColor, status){
         if(status !== 'in progress'){
-        window.location.href = `{% url 'history_game' %}?id=${gameID}&type=${gameType}&lvl=${botLevel}&color=${playerColor}`;
+        window.location.href = `{% url 'history_game' %}?id=${gameID}&type=${gameType}&level=${botLevel}&color=${playerColor}`;
         }
         else if (gameType === 'local') {
             window.location.href = `{% url 'local_game' %}?id=${gameID}`;

@@ -15,11 +15,11 @@ Sign In
 
 	<form method="POST">
 		{% csrf_token %}
-		<label>Username:</label>
-		<input class="form-input" type="text" name="username" required />
+		<label for="id_username">Username:</label>
+		<input class="form-input" type="text" name="username" id="id_username" autocomplete="username" required />
 
-		<label>Password:</label>
-		<input class="form-input" type="password" name="password" required />
+		<label for="id_password">Password:</label>
+		<input class="form-input" type="password" name="password" id="id_password" autocomplete="current-password" required />
 
 		<button class="button" type="submit">Sign In</button>
 	</form>
