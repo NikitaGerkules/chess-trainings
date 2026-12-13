@@ -4,6 +4,7 @@ from django.contrib.auth import login, authenticate, logout
 from django.contrib import messages
 from django.http import JsonResponse
 import json
+from django.core.exceptions import ValidationError
 from .models import Games, GameMoves, CompletedPuzzles, Puzzle
 
 # Create your views here.
