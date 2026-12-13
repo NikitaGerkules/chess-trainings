@@ -11,16 +11,17 @@
 
 {% block content %}
   <div class="container">
-    <div class="container-item" data-number="1" onclick="startPuzzle(1)">Puzzle 1</div>
-    <div class="container-item">In Progress...</div>
-    <div class="container-item">In Progress...</div>
-    <div class="container-item">In Progress...</div>
-    <div class="container-item">In Progress...</div>
-    <div class="container-item">In Progress...</div>
-    <div class="container-item">In Progress...</div>
-    <div class="container-item">In Progress...</div>
-    <div class="container-item">In Progress...</div>
-    <div class="container-item">In Progress...</div>
+    {% for puzzle in puzzles %}
+      <div class="container-item" data-number="{{ puzzle.id }}" onclick="startPuzzle({{ puzzle.id }})">
+        Puzzle {{ puzzle.id }}{% if puzzle.title %}: {{ puzzle.title }}{% endif %}
+      </div>
+    {% empty %}
+      <div class="container-item">No puzzles yet</div>
+    {% endfor %}
+    {% if user.is_staff %}
+      {# data-number="add" keeps this card active in the CSS and never matches a puzzle number #}
+      <div class="container-item" data-number="add" onclick="window.location.href = '{% url 'puzzle_editor' %}'">+ Add puzzle</div>
+    {% endif %}
   </div>
 {% endblock %}
 

@@ -24,9 +24,14 @@ class PuzzleGame extends ChessGame {
         const result = this.tryMakeMove(fromSquare, targetSquare); //if not legal just returns
         if (!result) return 'snapback';
 
-        if (fromSquare + targetSquare === this.solutionSequence[this.currentMove] || fromSquare + targetSquare + piece === this.solutionSequence[this.currentMove]) {
+        const expected = this.solutionSequence[this.currentMove];
+        //only squares are compared (promotion is always a queen here)
+        if (expected && fromSquare + targetSquare === expected.slice(0, 4)) {
             this.currentMove += 1;
-            if (this.currentMove >= this.solutionSequence.length) return 'snapback'; //end of the puzzle
+            if (this.currentMove >= this.solutionSequence.length) {
+                this.solved = true; //whole solution was played
+                return 'snapback'; //end of the puzzle
+            }
             let move = this.moveStringToSequence(this.solutionSequence[this.currentMove]);
             this.tryMakeMove(move[0], move[1], move[2]);
             this.currentMove += 1;
@@ -42,7 +47,10 @@ class PuzzleGame extends ChessGame {
     }
 
     changeGameStatus() {
-        if (this.game.isGameOver()) {
+        if (this.completed) return;
+        if (this.game.isGameOver() || this.solved) {
+            this.completed = true;
+            document.getElementById('board').style.pointerEvents = 'none'; //no moves after the puzzle is solved
             this.createColumnOverlay("#49d160f0", "white", "Puzzle Completed");
             this.puzzleCompletedToDB();
         }

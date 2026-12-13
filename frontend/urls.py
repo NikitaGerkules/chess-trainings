@@ -22,4 +22,7 @@ urlpatterns = [
     path('api/puzzles/get/', views.get_completed_puzzles, name='get_puzzles'),
     path('api/games/get/', views.get_user_games, name='get_user_games'),
     path('api/games/<int:game_id>/moves/', views.get_game_moves, name='get_game_moves'),
+    path('puzzle-editor/', views.puzzle_editor_page, name='puzzle_editor'),
+    path('api/puzzles/create/', views.create_puzzle, name='create_puzzle'),
+    path('api/puzzles/<int:puzzle_id>/', views.get_puzzle, name='get_puzzle'),
 ]

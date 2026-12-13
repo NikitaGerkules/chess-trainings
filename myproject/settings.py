@@ -48,6 +48,7 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'frontend.middleware.ResponseTimeMiddleware',
 ]
 
 ROOT_URLCONF = 'myproject.urls'
@@ -111,7 +112,21 @@ USE_I18N = True
 
 USE_TZ = True
 
-
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "handlers": {
+        "console": {
+            "class": "logging.StreamHandler",
+        },
+    },
+    "loggers": {
+        "frontend.middleware": {  # имя модуля, где лежит middleware
+            "handlers": ["console"],
+            "level": "INFO",
+        },
+    },
+}
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/5.2/howto/static-files/
 

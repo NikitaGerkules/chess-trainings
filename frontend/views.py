@@ -4,7 +4,7 @@ from django.contrib.auth import login, authenticate, logout
 from django.contrib import messages
 from django.http import JsonResponse
 import json
-from .models import Games, GameMoves, CompletedPuzzles
+from .models import Games, GameMoves, CompletedPuzzles, Puzzle
 
 # Create your views here.
 
@@ -21,7 +21,8 @@ def bot_game(request):
     return render(request, 'frontend/pages/bot-game-page.html')
 
 def puzzles_page(request):
-    return render(request, 'frontend/pages/puzzles-page.html')
+    puzzles = Puzzle.objects.all()
+    return render(request, 'frontend/pages/puzzles-page.html', {'puzzles': puzzles})
 
 def puzzle_game_page(request):
     return render(request, 'frontend/pages/puzzle-game-page.html')
@@ -31,6 +32,11 @@ def history_page(request):
 
 def history_game_page(request):
     return render(request, 'frontend/pages/history-game-page.html')
+
+def puzzle_editor_page(request): #page for admin: adding new puzzles
+    if not request.user.is_staff:
+        return redirect('index')
+    return render(request, 'frontend/pages/puzzle-editor-page.html')
 
 def register_view(request):
     if request.method == 'POST': 
@@ -174,6 +180,8 @@ def add_completed_puzzle(request): #saves puzzle as completed for current user
             puzzle_number = data.get('puzzle_number')
             
             if not puzzle_number:
+                if not Puzzle.objects.filter(id=puzzle_number).exists():
+                    return JsonResponse({'error': 'Puzzle not found'}, status=404)
                 return JsonResponse({'error': 'puzzle_number is required'}, status=400)
             
             existing = CompletedPuzzles.objects.filter(
@@ -275,4 +283,47 @@ def get_game_moves(request, game_id): #returns all moves from certain game
         except Exception as e:
             return JsonResponse({'error': str(e)}, status=400)
     
+    return JsonResponse({'error': 'Invalid method'}, status=400)
+
+def get_puzzle(request, puzzle_id): #returns start position and correct moves of one puzzle
+    if request.method == 'GET':
+        try:
+            puzzle = Puzzle.objects.get(id=puzzle_id)
+            return JsonResponse({
+                'success': True,
+                'id': puzzle.id,
+                'title': puzzle.title,
+                'fen': puzzle.fen,
+                'solution': puzzle.solution_list(),
+            })
+        except Puzzle.DoesNotExist:
+            return JsonResponse({'success': False, 'error': 'Puzzle not found'}, status=404)
+        except Exception as e:
+            return JsonResponse({'error': str(e)}, status=400)
+
+    return JsonResponse({'error': 'Invalid method'}, status=400)
+
+def create_puzzle(request): #admin only
+    if not request.user.is_authenticated:
+        return JsonResponse({'error': 'Not authenticated'}, status=401)
+    if not request.user.is_staff:
+        return JsonResponse({'error': 'Admin rights required'}, status=403)
+
+    if request.method == 'POST':
+        try:
+            data = json.loads(request.body)
+            puzzle = Puzzle(
+                title=data.get('title', '').strip(),
+                fen=data.get('fen', '').strip(),
+                solution=' '.join(data.get('solution', '').split()),
+            )
+            puzzle.full_clean()  # runs Puzzle.clean(): FEN and every move are checked
+            puzzle.save()
+            return JsonResponse({'success': True, 'puzzle_id': puzzle.id})
+
+        except ValidationError as e:
+            return JsonResponse({'error': ' '.join(e.messages)}, status=400)
+        except Exception as e:
+            return JsonResponse({'error': str(e)}, status=400)
+
     return JsonResponse({'error': 'Invalid method'}, status=400)
