@@ -248,23 +248,23 @@ class ChessGame {
             document.getElementById(circleID).style.pointerEvents = 'none';
         }
 
-        if (this.lastMove) {
+        if(this.lastMove){
+            const lastMoveColor = this.lastMoveColor || '#d4a052'; // red for a wrong move in puzzles
             circleID = this.board.addCircle({
-                color: '#d4a052',
+                color: lastMoveColor,
                 square: this.lastMove[0],
                 opacity: 0.2,
                 size: 'large'
             });
             document.getElementById(circleID).style.pointerEvents = 'none';
             circleID = this.board.addCircle({
-                color: '#d4a052',
+                color: lastMoveColor,
                 square: this.lastMove[1],
                 opacity: 0.2,
                 size: 'large'
             });
             document.getElementById(circleID).style.pointerEvents = 'none';
         }
-
         if (this.squareSelected && !this.draggingNow) { //false or selected square
             circleID = this.board.addCircle({
                 color: 'green',

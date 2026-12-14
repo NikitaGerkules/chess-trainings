@@ -5,12 +5,24 @@ class PuzzleGame extends ChessGame {
         this.currentMove = 0;
         this.solutionSequence = solutionSequence;
         this.puzzleNumber = puzzleNumber;
+        this.solved = false;
+        this.completed = false;
+        this.lastMoveColor = null; // 'red' if the last move is a wrong one (see drawRequiredMoves)
+
+        this.setStatus(`Puzzle in progress`);
     }
 
     //no need in saving these
     async gameStartedToDB() { }
     async saveMoveToDB(move) { }
     async gameEndedToDB(result) { }
+
+    // text in the right panel 
+    setStatus(html, background = '') {
+        const statusElem = document.getElementById('game-status');
+        statusElem.innerHTML = html;
+        statusElem.style.background = background;
+    }
 
     moveStringToSequence(move) {
         let fromSquare = move[0] + move[1];
@@ -28,6 +40,7 @@ class PuzzleGame extends ChessGame {
         //only squares are compared (promotion is always a queen here)
         if (expected && fromSquare + targetSquare === expected.slice(0, 4)) {
             this.currentMove += 1;
+            this.lastMoveColor = null; // correct move: normal highlight of the last move
             if (this.currentMove >= this.solutionSequence.length) {
                 this.solved = true; //whole solution was played
                 return 'snapback'; //end of the puzzle
@@ -35,11 +48,14 @@ class PuzzleGame extends ChessGame {
             let move = this.moveStringToSequence(this.solutionSequence[this.currentMove]);
             this.tryMakeMove(move[0], move[1], move[2]);
             this.currentMove += 1;
+            this.setStatus(`Correct move!<br>${this.sideName()} to move`);
         } else {
             this.game.load(this.startPosition);
             this.board.position(this.startPosition);
             this.currentMove = 0;
-            this.changeGameStatus();
+            // this.lastMove still holds the wrong move: it is drawn in red, like a king in check
+            this.lastMoveColor = 'red';
+            this.setStatus('Wrong move!<br>Try again', '#ff404058');
             return 'snapback';
         }
 
@@ -51,6 +67,7 @@ class PuzzleGame extends ChessGame {
         if (this.game.isGameOver() || this.solved) {
             this.completed = true;
             document.getElementById('board').style.pointerEvents = 'none'; //no moves after the puzzle is solved
+            this.setStatus('Puzzle solved!<br>Well done', '#49d16058');
             this.createColumnOverlay("#49d160f0", "white", "Puzzle Completed");
             this.puzzleCompletedToDB();
         }
