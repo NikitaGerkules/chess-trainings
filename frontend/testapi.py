@@ -84,14 +84,18 @@ class ApiViewsTestCase(ApiTestBase):
         self.assertEqual(game.game_status, 'win')
 
     def test_A4_mark_puzzle_completed(self):
-        response = self.post_json('add_puzzle', {'puzzle_number': 1})
+        response = self.post_json('add_puzzle', {'puzzle_id': 1})
         self.assertEqual(response.status_code, 200)
         self.assertTrue(response.json()['created'])
         self.assertEqual(CompletedPuzzles.objects.count(), 1)
 
     def test_A5_get_completed_puzzles(self):
-        CompletedPuzzles.objects.create(user=self.user, puzzle_number=1)
-        CompletedPuzzles.objects.create(user=self.user, puzzle_number=2)
+        second, _ = Puzzle.objects.get_or_create(
+            id=2,
+            defaults={'title': 'Second', 'fen': PUZZLE_FEN, 'solution': PUZZLE_SOLUTION},
+        )
+        CompletedPuzzles.objects.create(user=self.user, puzzle_id=1)
+        CompletedPuzzles.objects.create(user=self.user, puzzle_id=second.id)
         response = self.client.get(reverse('get_puzzles'))
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json()['count'], 2)
@@ -220,7 +224,7 @@ class ApiNegativeTestCase(ApiTestBase):
         self.assertEqual(Puzzle.objects.count(), before)
 
     def test_N8_mark_nonexistent_puzzle(self):
-        response = self.post_json('add_puzzle', {'puzzle_number': 999})
+        response = self.post_json('add_puzzle', {'puzzle_id': 999})
         self.assertEqual(response.status_code, 404)
         self.assertEqual(CompletedPuzzles.objects.count(), 0)
 

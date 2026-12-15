@@ -37,11 +37,11 @@ class GameMoves(models.Model):
 
 class CompletedPuzzles(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE)
-    puzzle_number = models.PositiveIntegerField(default=-1)
+    puzzle = models.ForeignKey('Puzzle', on_delete=models.CASCADE)
     completed_datetime = models.DateTimeField(auto_now_add=True)
-    
+
     class Meta:
-        unique_together = ['user', 'puzzle_number']
+        unique_together = ['user', 'puzzle']
         
 UCI_MOVE_RE = re.compile(r'^[a-h][1-8][a-h][1-8][qrbn]?$')         
         

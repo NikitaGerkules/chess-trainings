@@ -1,10 +1,10 @@
 class PuzzleGame extends ChessGame {
-    constructor(startPos, solutionSequence, puzzleNumber) {
+    constructor(startPos, solutionSequence, puzzleId) {
         let playerColor = startPos.split(' ')[1];
         super(playerColor, startPos);
         this.currentMove = 0;
         this.solutionSequence = solutionSequence;
-        this.puzzleNumber = puzzleNumber;
+        this.puzzleId = puzzleId;
         this.solved = false;
         this.completed = false;
         this.lastMoveColor = null; // 'red' if the last move is a wrong one (see drawRequiredMoves)
@@ -85,7 +85,7 @@ class PuzzleGame extends ChessGame {
                 'X-CSRFToken': getCSRFToken()
             },
             body: JSON.stringify({
-                puzzle_number: this.puzzleNumber
+                puzzle_id: this.puzzleId                   
             })
         });
 

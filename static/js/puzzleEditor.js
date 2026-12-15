@@ -115,7 +115,7 @@ async function savePuzzle() {
         const data = await response.json();
         if (data.success) {
             clearEditor();
-            showMessage(`Saved as Puzzle ${data.puzzle_id}. You can add the next one.`);
+            showMessage('Puzzle saved. You can add the next one.');
         }
         else {
             showMessage(data.error || 'Could not save the puzzle.', true);

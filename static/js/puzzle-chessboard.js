@@ -1,21 +1,34 @@
 const urlParams = new URLSearchParams(window.location.search);
 
-const puzzleNumber = urlParams.get('number');
+const puzzleId = urlParams.get('id');
 
 let game;
 
 async function loadPuzzle() {
-    try {
-        const response = await fetch(`/api/puzzles/${puzzleNumber}/`);
-        const data = await response.json();
-        if (!data.success) throw new Error(data.error || 'Puzzle not found');
+    if (!puzzleId) {
+        console.error('No puzzle id in the URL');
+        window.location.href = '/puzzles-page/';
+        return;
+    }
 
-        game = new PuzzleGame(data.fen, data.solution, puzzleNumber);
+    let data;
+    try {
+        const response = await fetch(`/api/puzzles/${puzzleId}/`);
+        data = await response.json();
     }
     catch (error) {
-        console.error('Failed to load puzzle:', error);
-        window.location.href = '/puzzles-page/'; // no such puzzle -> back to the list
+        console.error('Failed to load puzzle data:', error);
+        window.location.href = '/puzzles-page/';
+        return;
     }
+
+    if (!data.success) {
+        console.error('Puzzle not found:', puzzleId, data.error);
+        window.location.href = '/puzzles-page/';
+        return;
+    }
+
+    game = new PuzzleGame(data.fen, data.solution, puzzleId); // an error here stays visible in the console
 }
 
 loadPuzzle();

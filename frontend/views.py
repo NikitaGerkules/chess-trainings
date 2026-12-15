@@ -204,61 +204,57 @@ def end_game(request):
 def add_completed_puzzle(request): #saves puzzle as completed for current user
     if not request.user.is_authenticated:
         return JsonResponse({'error': 'Not authenticated'}, status=401)
-    
+
     if request.method == 'POST':
         try:
             data = json.loads(request.body)
-            puzzle_number = data.get('puzzle_number')
-            
-            if not puzzle_number:
-                return JsonResponse({'error': 'puzzle_number is required'}, status=400)
-            
-            if not Puzzle.objects.filter(id=puzzle_number).exists():
+            puzzle_id = data.get('puzzle_id')
+
+            if not puzzle_id:
+                return JsonResponse({'error': 'puzzle_id is required'}, status=400)
+
+            puzzle = Puzzle.objects.filter(id=puzzle_id).first()
+            if puzzle is None:
                 return JsonResponse({'error': 'Puzzle not found'}, status=404)
-            
-            existing = CompletedPuzzles.objects.filter(
+
+            created = CompletedPuzzles.objects.get_or_create(
                 user=request.user,
-                puzzle_number=puzzle_number
-            ).first()
-            
-            if existing:
+                puzzle=puzzle
+            )
+
+            if not created:
                 return JsonResponse({
-                    'success': True, 
+                    'success': True,
                     'created': False,
                     'message': 'Puzzle already completed'
                 })
-            
-            puzzle = CompletedPuzzles.objects.create(
-                    user=request.user,
-                    puzzle_number=puzzle_number,
-            )
             return JsonResponse({'success': True, 'created': True})
-            
+
         except Exception as e:
             return JsonResponse({'error': str(e)}, status=400)
-    
+
     return JsonResponse({'error': 'Invalid method'}, status=400)
 
-def get_completed_puzzles(request): #returns puzzles coompleted by this user
+def get_completed_puzzles(request): #returns puzzles completed by this user
     if not request.user.is_authenticated:
         return JsonResponse({'error': 'Not authenticated'}, status=401)
-    
+
     if request.method == 'GET':
         try:
             puzzles = CompletedPuzzles.objects.filter(user=request.user).order_by('-completed_datetime')
-            
+
             puzzles_list = []
             for puzzle in puzzles:
                 puzzles_list.append({
-                    'puzzle_number': puzzle.puzzle_number,
+                    'puzzle_id': puzzle.puzzle_id,
                     'completed_datetime': puzzle.completed_datetime.isoformat()
                 })
-            
+
             return JsonResponse({'puzzles': puzzles_list, 'count': len(puzzles_list)})
-            
+
         except Exception as e:
             return JsonResponse({'error': str(e)}, status=400)
-    
+
     return JsonResponse({'error': 'Invalid method'}, status=400)
 
 def get_user_games(request):

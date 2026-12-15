@@ -38,12 +38,12 @@
 }
 
 /* NEW: "In Progress..." placeholders look inactive (only real puzzles have data-number) */
-.container-item:not([data-number]){
+.container-item:not([data-puzzle-id]){
     opacity: 0.55;
     cursor: default;
 }
 
-.container-item:not([data-number]):hover{
+.container-item:not([data-puzzle-id]):hover{
     border-color: transparent;
     box-shadow: 0 2px 10px var(--shadow);
 }
@@ -57,7 +57,7 @@ body.dark-theme .container-item:hover{
     border-color: var(--brown-dark);
 }
 
-body.dark-theme .container-item:not([data-number]):hover{
+body.dark-theme .container-item:not([data-puzzle-id]):hover{
     background-color: var(--dark-least);
     border-color: transparent;
 }

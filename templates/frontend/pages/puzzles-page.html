@@ -12,47 +12,49 @@
 {% block content %}
   <div class="container">
     {% for puzzle in puzzles %}
-      <div class="container-item" data-number="{{ puzzle.id }}" onclick="startPuzzle({{ puzzle.id }})">
-        Puzzle {{ puzzle.id }}{% if puzzle.title %}: {{ puzzle.title }}{% endif %}
+      <div class="container-item" data-puzzle-id="{{ puzzle.id }}" onclick="startPuzzle({{ puzzle.id }})">
+        Puzzle {{ forloop.counter }}{% if puzzle.title %}: {{ puzzle.title }}{% endif %}
       </div>
     {% empty %}
       <div class="container-item">No puzzles yet</div>
     {% endfor %}
     {% if user.is_staff %}
-      {# data-number="add" keeps this card active in the CSS and never matches a puzzle number #}
-      <div class="container-item" data-number="add" onclick="window.location.href = '{% url 'puzzle_editor' %}'">+ Add puzzle</div>
+      {# data-puzzle-id="add" keeps this card active in the CSS and never matches a puzzle id #}
+      <div class="container-item" data-puzzle-id="add" onclick="window.location.href = '{% url 'puzzle_editor' %}'">+ Add puzzle</div>
     {% endif %}
   </div>
 {% endblock %}
 
+
+
 {% block extra_js %}
   <script>
-    function startPuzzle(puzzleNumber) {
-      window.location.href = `{% url 'puzzle_game' %}?number=${puzzleNumber}`
+    function startPuzzle(puzzleId) {
+      window.location.href = `{% url 'puzzle_game' %}?id=${puzzleId}`
     }
   </script>
 
   <script>
-    async function UpdatePuzzles() {
-      try {
-        const response = await fetch('/api/puzzles/get/')
-        const data = await response.json()
-    
-        if (data.success || data.puzzles) {
-          const completedPuzzles = data.puzzles || []
-    
-          document.querySelectorAll('.container-item').forEach((item) => {
-            const isCompleted = completedPuzzles.some((p) => p.puzzle_number == item.dataset.number );
-    
-            if (isCompleted) {
-              item.textContent += ' - Completed';
-            }
-          });
-        }
-      } catch (error) {
-        console.error('Error loading completed puzzles:', error)
+    {% if user.is_authenticated %}
+  async function UpdatePuzzles() {
+    try {
+      const response = await fetch('/api/puzzles/get/');
+      if (!response.ok) return;
+      const data = await response.json();
+
+      if (Array.isArray(data.puzzles)) {
+        document.querySelectorAll('.container-item').forEach((item) => {
+          const isCompleted = data.puzzles.some((p) => String(p.puzzle_id) === item.dataset.puzzleId);
+          if (isCompleted) {
+            item.textContent += ' - Completed';
+          }
+        });
       }
+    } catch (error) {
+      console.error('Error loading completed puzzles:', error);
     }
-    UpdatePuzzles();
+  }
+  UpdatePuzzles();
+{% endif %}
   </script>
 {% endblock %}
